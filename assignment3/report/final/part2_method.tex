@@ -13,16 +13,16 @@ All trained models share one classifier head, \texttt{LayerNorm} $\rightarrow$ \
 \begin{table}[H]
 \centering
 \begin{tabular}{llp{7.3cm}}
-\hline
+\toprule
 id & input & description \\
-\hline
+\midrule
 a & question type & prior: most common train answer per official \texttt{question\_type}, no training \\
 c & image & unimodal A: pooled ResNet-50 vector $\rightarrow$ head \\
 b & question & unimodal B: BERT \texttt{[CLS]} $\rightarrow$ head \\
 d & both & simple fusion (intermediate, feature level): concatenation of the two vectors (2816-d) $\rightarrow$ head \\
 e0 & both & control: product fusion on the \emph{mean} of the $7\times7$ grid (no attention) \\
 e & both & improved fusion: question-guided attention over the $7\times7$ grid, then product with the question vector \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
@@ -47,9 +47,9 @@ The design below was committed before any M3 training run (\texttt{assignment3/r
 \centering
 \small
 \begin{tabular}{p{1.3cm}p{4.3cm}p{3.3cm}p{5.3cm}}
-\hline
+\toprule
 id & hypothesis & changed factor & supported if \\
-\hline
+\midrule
 H1 & text only (b) $\gg$ image only (c), most on yes/no & input modality & b $-$ c $>0$ on every seed and yes/no gap is the largest \\
 H2 & fusion (d) gains over b mostly on ``other'' and number & adding the image & gains on other and number positive and larger than yes/no gain \\
 H3 & attention fusion (e) beats concatenation (d), mostly on ``other'' & fusion design & e $-$ d $>0$ on every seed (rule) and gain on other $>$ gain on yes/no \\
@@ -58,7 +58,7 @@ A1b & part of any gain comes from the product operation, not from attention & e 
 A3 & $K=1000$ raises the ceiling but changes accuracy by less than 1 point & $K$ on model e & $|$mean difference$|<1$ \\
 A4 & fine-tuning the top 2 BERT layers helps e, mostly on ``other'' & frozen vs top-2 trained & e$_\mathrm{ft} -$ e $>0$ on every seed (rule) \\
 A5 & zeroing the image drops d, e to near text-only; zeroing the question far lower & input zeroed at test time & descriptive \\
-\hline
+\bottomrule
 \end{tabular}
 \caption{Hypotheses and criteria. Fixed in every comparison: splits, vocabulary (except A3), head, optimiser, epochs, seeds, checkpoint rule. Metric: validation VQA accuracy, overall and per answer type.}
 \end{table}
@@ -67,14 +67,14 @@ A5 & zeroing the image drops d, e to near text-only; zeroing the question far lo
 \begin{table}[H]
 \centering
 \begin{tabular}{p{7.2cm}p{7.3cm}}
-\hline
+\toprule
 part & source \\
-\hline
+\midrule
 Split loading, answer normalisation, VQA accuracy, soft targets, oracle ceiling, prior, heads, unimodal and fusion models (including attention), training loop, evaluation, analysis and tables & written in this repository (\texttt{assignment3/src}, \texttt{assignment3/eda}) \\
 ResNet-50 architecture, pretrained weights, image transforms & torchvision \\
 BERT-base model, pretrained weights, tokenizer & Hugging Face transformers \\
 Layers, losses, AdamW, mixed precision & PyTorch \\
 Tables, arrays, configuration files, images, plots & pandas, NumPy, PyYAML, Pillow, matplotlib \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}

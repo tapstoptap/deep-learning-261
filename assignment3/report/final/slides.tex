@@ -2,21 +2,29 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
 \usepackage{lmodern}
-\usepackage{graphicx,amsmath,amssymb,array,url}
+\usepackage{graphicx,amsmath,amssymb,array,url,booktabs,tikz}
+\definecolor{hcmutblue}{RGB}{0,51,128}
 \usetheme{default}
-\usecolortheme{seahorse}
+\setbeamercolor{structure}{fg=hcmutblue}
+\setbeamercolor{normal text}{fg=black!85}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{\hfill\scriptsize CO3133 -- Deep Learning and Its Applications $\bullet$ Semester 261 $\bullet$ Group choco \quad \insertframenumber{} / \inserttotalframenumber\hspace{2mm}\vspace{2mm}}
-\setbeamerfont{frametitle}{size=\large}
-\newcommand{\tabin}[1]{\resizebox{\textwidth}{!}{\input{#1}}}
-\title{Multimodal VQA: Unimodal Baselines,\\Concatenation Fusion and Question-Guided Attention}
-\subtitle{Assignment 3 -- VQA on a VQA v2 subset}
-\author{Group choco (99 -- PTQ)\\Nguyễn Minh Quang -- 2453052\\Nguyễn Minh Phúc -- 2453005\\Nguyễn Thanh Thế -- 2453191}
-\institute{CO3133 -- Deep Learning and Its Applications, Semester 261, Class CC01\\Advisor: Prof. Lê Thành Sách}
-\date{December 2026}
+\setbeamertemplate{itemize item}{\small\textbullet}
+\setbeamertemplate{itemize subitem}{\small--}
+\setbeamerfont{frametitle}{size=\Large,series=\mdseries}
+\setbeamertemplate{frametitle}{\vspace{3mm}\usebeamerfont{frametitle}\color{black!85}\insertframetitle\par\vspace{-1mm}{\color{hcmutblue}\rule{\textwidth}{0.9pt}}}
+\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{4mm}\hbox{\scriptsize CO3133 -- Deep Learning and Its Applications $\bullet$ Semester 261 $\bullet$ Group choco}\hfill\hbox{\scriptsize\insertframenumber{} / \inserttotalframenumber}\hspace{4mm}}\vspace{3mm}}
+\newcommand{\tabin}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
 
 \begin{document}
-\begin{frame}[plain]\titlepage\end{frame}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[hcmutblue] (current page.north west) rectangle ([yshift=-0.7\paperheight]current page.north east);
+  \node[anchor=north west,text=white,font=\small,text width=0.9\paperwidth] at ([xshift=5mm,yshift=-5mm]current page.north west) {VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY $\bullet$ HCMUT $\bullet$ FACULTY OF COMPUTER SCIENCE AND ENGINEERING};
+  \node[anchor=west,text=white,text width=0.88\paperwidth] at ([xshift=5mm,yshift=-0.3\paperheight]current page.north west) {{\Large\bfseries Multimodal VQA: Unimodal Baselines,\\[1.5mm]Concatenation Fusion and\\[1.5mm]Question-Guided Attention}\\[4mm]{\normalsize Assignment 3 -- a comparative study on a VQA v2 subset}};
+  \node[anchor=north west,font=\footnotesize,text width=0.45\paperwidth,align=left] at ([xshift=5mm,yshift=-0.735\paperheight]current page.north west) {\textbf{Group choco (99 -- PTQ)}\\Nguyễn Minh Quang -- 2453052\\Nguyễn Minh Phúc -- 2453005\\Nguyễn Thanh Thế -- 2453191};
+  \node[anchor=north east,font=\footnotesize,text width=0.45\paperwidth,align=right] at ([xshift=-5mm,yshift=-0.735\paperheight]current page.north east) {CO3133 -- Deep Learning and Its Applications\\Semester 261 $\bullet$ Class CC01\\Advisor: Prof. Lê Thành Sách\\December 2026};
+\end{tikzpicture}
+\end{frame}
 
 \begin{frame}{The task: visual question answering}
 \begin{columns}[T]
@@ -47,13 +55,13 @@
 \vspace{2mm}
 \centering
 \begin{tabular}{lrrrrr}
-\hline
+\toprule
 split & images & questions & yes/no & number & other \\
-\hline
+\midrule
 train & 9{,}000 & 48{,}245 & 18{,}096 & 6{,}310 & 23{,}839 \\
 val & 1{,}000 & 5{,}265 & 1{,}996 & 701 & 2{,}568 \\
 test & 5{,}000 & 26{,}221 & 9{,}811 & 3{,}459 & 12{,}951 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{frame}
 
@@ -68,16 +76,16 @@ test & 5{,}000 & 26{,}221 & 9{,}811 & 3{,}459 & 12{,}951 \\
 
 \begin{frame}{Models}
 \begin{tabular}{llp{8.2cm}}
-\hline
+\toprule
 id & input & description \\
-\hline
+\midrule
 a & question type & prior: most common answer per question type \\
 c & image & pooled ResNet-50 vector $\rightarrow$ head \\
 b & question & BERT \texttt{[CLS]} $\rightarrow$ head \\
 d & both & \textbf{simple fusion}: concatenation $\rightarrow$ head \\
 e0 & both & control: product fusion on the \emph{mean} of the grid \\
 e & both & \textbf{improved fusion}: question-guided attention over the $7\times7$ grid, then product with the question \\
-\hline
+\bottomrule
 \end{tabular}
 \vspace{3mm}
 \[
@@ -152,9 +160,9 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
 
 \begin{frame}{Error analysis of model e (validation)}
 \begin{columns}[T]
-\column{0.42\textwidth}
+\column{0.54\textwidth}
 \small\tabin{../../results/tables/error_groups_short.tex}
-\column{0.56\textwidth}
+\column{0.44\textwidth}
 \small
 \begin{itemize}
   \item \textbf{Vocabulary:} a quarter of errors are unreachable answers.

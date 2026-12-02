@@ -1,12 +1,12 @@
 \begin{tabular}{lrrrrr}
-\hline
+\toprule
 comparison (a vs b) & mean a - b & per seed a - b & same sign & > 2 std & verdict \\
-\hline
+\midrule
 H3: e vs d & -1.12 & -1.44, -0.97, -0.94 & yes & yes & b>a \\
 A1b: e vs e0 (attention) & +0.04 & -0.24, +0.67, -0.31 & no & no & no clear effect \\
 A1b: e0 vs d (product vs concat) & -1.15 & -1.20, -1.64, -0.62 & yes & yes & b>a \\
 H4: e (BCE) vs e + CE & +0.13 & +0.11, -0.41, +0.69 & no & no & no clear effect \\
 A3: e + K=1000 vs e & -0.08 & +0.40, -0.05, -0.60 & no & no & no clear effect \\
 A4: e + BERT top-2 vs e & +2.15 & +2.13, +1.91, +2.41 & yes & yes & a>b \\
-\hline
+\bottomrule
 \end{tabular}

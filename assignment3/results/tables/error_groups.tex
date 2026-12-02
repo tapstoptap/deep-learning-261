@@ -1,12 +1,12 @@
 \begin{tabular}{lrrrrrr}
-\hline
+\toprule
 error group & count & \% of errors & \% of val & examples (seed 261) & hypothesised cause & improvement idea \\
-\hline
+\midrule
 answer outside vocabulary & 652 & 24.6 & 12.4 & “How crowded is the beach?” gt not crowded, e 1; “What emotion is the woman feeling?” gt happiness, e dog & the majority answer is not one of the 771 classes, so no output can match it & larger K, or a generative answer head \\
 annotator disagreement & 236 & 8.9 & 4.5 & “What color is the meter?” gt gray, e red; “Why are there nets behind the man?” gt safety, e yes & annotators gave no answer that three of them share, so the best reachable score is below 1 & soft targets already help; a rater-agreement filter or label cleaning \\
 yes/no wrong & 497 & 18.7 & 9.4 & “Is this a color photograph?” gt no, e yes; “Is the boat tied to the dock?” gt yes, e no & answers are binary, so the prior is strong and the image must settle the case; pooled features lose detail & higher-resolution regions, a detector or CLIP features \\
 counting wrong & 327 & 12.3 & 6.2 & “How many people are holding umbrellas?” gt 2, e 1; “How many wheels are in this picture?” gt 14, e 2 & one pooled or attended vector does not encode object count; the grid is only 7 × 7 & object-level (detector) features and count-aware supervision \\
 colour wrong & 270 & 10.2 & 5.1 & “What color is the bike?” gt orange, e black; “What color is the plane?” gt red and white, e white & colour questions need the right region; attention may pick the wrong one or colours may be ambiguous & bottom-up region features, finer grid \\
 other object/scene/attribute wrong & 668 & 25.2 & 12.7 & “What is on the ceiling?” gt lights, e white; “What design is on the dress?” gt floral, e flowers & fine-grained recognition or reasoning beyond a frozen ImageNet encoder and a 20-epoch head & fine-tune the image encoder, a stronger pretrained vision-language encoder \\
-\hline
+\bottomrule
 \end{tabular}

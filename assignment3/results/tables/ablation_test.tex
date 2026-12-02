@@ -1,10 +1,10 @@
 \begin{tabular}{lrrrrrrrr}
-\hline
+\toprule
 configuration & K & oracle & VQA acc & yes/no & number & other & what color & \% of oracle \\
-\hline
+\midrule
 e: attention fusion (reference) & 771 & 87.10 & 41.05 $\pm$ 0.36 & 65.88 $\pm$ 0.19 & 27.68 $\pm$ 1.16 & 25.82 $\pm$ 0.67 & 33.84 $\pm$ 1.39 & 47.1 \\
 e + hard cross-entropy & 771 & 87.10 & 41.71 $\pm$ 0.29 & 66.25 $\pm$ 0.52 & 28.22 $\pm$ 1.21 & 26.71 $\pm$ 0.07 & 35.47 $\pm$ 0.71 & 47.9 \\
 e + K = 1000 & 1000 & 88.09 & 41.05 $\pm$ 0.08 & 65.81 $\pm$ 0.47 & 27.37 $\pm$ 0.87 & 25.95 $\pm$ 0.33 & 33.21 $\pm$ 0.49 & 46.6 \\
 e + BERT top-2 fine-tuned & 771 & 87.10 & 44.04 $\pm$ 0.05 & 65.98 $\pm$ 0.19 & 26.93 $\pm$ 1.03 & 32.00 $\pm$ 0.33 & 40.12 $\pm$ 2.32 & 50.6 \\
-\hline
+\bottomrule
 \end{tabular}
