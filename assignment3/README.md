@@ -7,7 +7,7 @@ Visual question answering on a VQA v2 subset, framed as classification over the 
 - Assignment page: https://tapstoptap.github.io/deep-learning-261/assignment3
 - M1 proposal: [PROPOSAL.md](PROPOSAL.md). Approval status: no formal decision received.
 - M2 draft: [report/M2_DRAFT.md](report/M2_DRAFT.md)
-- M3 design (hypotheses and decision rule, fixed before training): [report/M3_DESIGN.md](report/M3_DESIGN.md)
+- M3 design (hypotheses and decision rule, fixed before training): [report/M3_DESIGN.md](report/M3_DESIGN.md); post-hoc tuning protocol: [report/M3_POSTHOC.md](report/M3_POSTHOC.md)
 - M3 final report and slides: [report/CHOCO_A3_Report.pdf](report/CHOCO_A3_Report.pdf), [report/CHOCO_A3_Slides.pdf](report/CHOCO_A3_Slides.pdf) (LaTeX sources in `report/final/`)
 - Results: [results/m3_results.md](results/m3_results.md), [results/analysis_m3.md](results/analysis_m3.md)
 - Checkpoints: [CHECKPOINTS.md](CHECKPOINTS.md)
@@ -45,7 +45,14 @@ python src/evaluate_m3.py --split test   # once
 python src/report_tables_m3.py
 python src/analysis.py
 python src/plot_curves.py --m3
+
+# post-hoc tuning (report/M3_POSTHOC.md)
+python src/tune.py                       # search on seed 261, writes the *_tuned configs
+for c in fusion_simple_tuned fusion_improved_tuned abl_e_ce_tuned; do python src/train.py --config configs/$c.yaml; done
+python src/evaluate_m3.py --split val --posthoc
+python src/evaluate_m3.py --split test --posthoc   # once
+python src/report_tables_posthoc.py
 ```
 
 ## Checkpoints
-Not stored in git. All 24 checkpoints (models a–d from M2 and the M3 models e, e0 and the three ablations, seeds 261–263), their sha256 hashes and the commands that reproduce them are in [CHECKPOINTS.md](CHECKPOINTS.md); the files are release assets on tag `a3-m3`.
+Not stored in git. All 33 checkpoints (models a–d from M2, the M3 models e, e0 and the three ablations, and the three post-hoc tuned models, seeds 261–263), their sha256 hashes and the commands that reproduce them are in [CHECKPOINTS.md](CHECKPOINTS.md); the files are release assets on tag `a3-m3`.

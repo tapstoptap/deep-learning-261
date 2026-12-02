@@ -127,6 +127,29 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
 \end{itemize}
 \end{frame}
 
+\begin{frame}{Post-hoc check: does fair tuning change the verdict?}
+\begin{itemize}\small
+  \item Added \emph{after} the pre-registered results (protocol committed before running): \textbf{same grid and budget for d, e and e + cross-entropy}.
+  \item Grid: learning rate $\{10^{-4},3\cdot10^{-4},10^{-3}\}\times$ dropout $\{0.3,0.5\}$, 40 epochs, seed 261, validation only; best setting trained with 3 seeds; test evaluated once.
+\end{itemize}
+\vspace{1mm}
+\tabin{../../results/tables/posthoc_verdicts.tex}
+\vspace{1mm}
+\begin{itemize}\small
+  \item \textbf{H3$'$ not supported:} tuned d beats tuned e by 1.33 (val) and 2.84 (test).
+  \item \textbf{H4$'$: no clear effect} on validation (+0.22).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Post-hoc results: tuned vs untuned (test, 3 seeds)}
+\tabin{../../results/tables/posthoc_test.tex}
+\begin{itemize}\small
+  \item Tuning moves each model by less than 0.6 points: concat gains most (+0.58 test); the attention models do not improve.
+  \item Cross-entropy is about 0.7 ahead of BCE on test in both settings; validation does not show it, so we do not interpret it.
+  \item \textbf{Limits:} best settings sit on the edge of the grid (d: epoch 40; e: highest learning rate); no second round was run.
+\end{itemize}
+\end{frame}
+
 \begin{frame}{Ablations}
 \tabin{../../results/tables/ablation_val.tex}\\[1mm]
 {\scriptsize validation; test gives the same picture (BERT top-2 44.04 vs e 41.05)}
@@ -187,7 +210,8 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
   \item \textbf{The image adds +4.7 points} over the question alone (d vs b), mostly on open questions.
   \item \textbf{Attention fusion did not beat concatenation} (e $-1.1$ val, $-1.9$ test); the cause is the product fusion, not attention.
   \item \textbf{Adapting the question encoder is what helped:} BERT top-2 fine-tuning, 44.92 val / 44.04 test.
-  \item Loss and vocabulary size: no measurable effect.
+  \item Loss and vocabulary size: no measurable effect on validation.
+  \item \textbf{Post-hoc equal-budget tuning} of d and e confirms the ranking (test: tuned d 43.55, tuned e 40.71).
   \item \textbf{Limits:} frozen ImageNet features, 3 seeds, nothing tuned; a concat model with fine-tuned BERT was not run.
 \end{itemize}
 \end{frame}
@@ -195,8 +219,8 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
 \begin{frame}{Reproducibility, links and AI disclosure}
 \begin{itemize}\small
   \item Code, report, checkpoints (release assets with SHA-256) and page: \url{https://github.com/tapstoptap/deep-learning-261}, \url{https://tapstoptap.github.io/deep-learning-261/assignment3}.
-  \item Design and decision rules committed before training; every number is generated from result files.
-  \item \textbf{AI use:} Claude Opus 5.5 and Sonnet 5.5 via Claude Code, under the student's direction, planned, coded, ran and drafted; the student chose the experiments, reviewed validation before authorising the single test run, and is responsible for verifying the final package. Details in \texttt{AI\_USAGE.md}, entry \#17.
+  \item Design, decision rules and the post-hoc tuning protocol were committed before the corresponding runs; every number is generated from result files.
+  \item \textbf{AI use:} Claude Opus 5.5 and Sonnet 5.5 via Claude Code, under the student's direction, planned, coded, ran and drafted; the student chose the experiments, requested the post-hoc tuning, reviewed validation before authorising each test run, and is responsible for verifying the final package. Details in \texttt{AI\_USAGE.md}, entry \#17.
 \end{itemize}
 \end{frame}
 \end{document}

@@ -19,6 +19,8 @@ python src/extract_grid.py         # 7x7x2048 grid features (3.0 GB)
 for c in unimodal_a unimodal_b fusion_simple fusion_improved abl_e_nogrid_attn abl_e_ce abl_e_k1000 abl_e_bert_ft2; do
   python src/train.py --config configs/$c.yaml
 done
+# post-hoc tuned models (configs written by src/tune.py)
+for c in fusion_simple_tuned fusion_improved_tuned abl_e_ce_tuned; do python src/train.py --config configs/$c.yaml; done
 ```
 Training is deterministic for a given GPU, driver and library set (`torch.use_deterministic_algorithms(True)`, seeds 261–263); retraining model d with seed 261 gave identical weights in M2. Hashes may differ on other hardware.
 
@@ -49,3 +51,14 @@ Training is deterministic for a given GPU, driver and library set (`torch.use_de
 | e + BERT top-2 (trainable weights only) | `abl_e_bert_ft2_s261.pt` | 261 | 44.85 | 87.2 MB | `8d59c22` | `6d9abc347b4654e0fc61e971a78f2d5dacf8755e7e8bfd6d3e1baead709ed743` |
 | e + BERT top-2 (trainable weights only) | `abl_e_bert_ft2_s262.pt` | 262 | 44.74 | 87.2 MB | `8d59c22` | `e61be58fdcd0931205bb254838573e04f1c843a60643f81fbca197faa3b1dae9` |
 | e + BERT top-2 (trainable weights only) | `abl_e_bert_ft2_s263.pt` | 263 | 45.17 | 87.2 MB | `8d59c22` | `10933bee790f59a1240be8d1e8f9702b5ad09c37a53567869bac7455cebe12e0` |
+| d tuned (post-hoc, lr 1e-4, dropout 0.5, 40 ep) | `fusion_simple_tuned_s261.pt` | 261 | 44.47 | 14.7 MB | `57e8761`* | `e2a837d8dd72d11c82972baf91ffcac6746023cc7b56850d2c900387e34ab2c1` |
+| d tuned (post-hoc, lr 1e-4, dropout 0.5, 40 ep) | `fusion_simple_tuned_s262.pt` | 262 | 44.05 | 14.7 MB | `57e8761`* | `63c39f45275845fd055e7ac36da29f4eda77c0d57df5cce840d8752f786af8ae` |
+| d tuned (post-hoc, lr 1e-4, dropout 0.5, 40 ep) | `fusion_simple_tuned_s263.pt` | 263 | 43.94 | 14.7 MB | `57e8761`* | `662fee0b1caca46ea0a49bb51c3af9c7a04b1a4f1a4178b103de46292b2e1a64` |
+| e tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `fusion_improved_tuned_s261.pt` | 261 | 43.02 | 30.5 MB | `57e8761`* | `21f647d989a01f6492286e241d5d879bccb013e5694ee31a048600f24373f093` |
+| e tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `fusion_improved_tuned_s262.pt` | 262 | 43.24 | 30.5 MB | `57e8761`* | `86b4bd1bbccdd5370e7b81b23a5b80dcc808ba21203b28a27c473d8d35a7a80b` |
+| e tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `fusion_improved_tuned_s263.pt` | 263 | 42.22 | 30.5 MB | `57e8761`* | `529673499e1bc1b43e91e8e19b416876890429523c7e9d141c699f59f94aedc5` |
+| e + CE tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `abl_e_ce_tuned_s261.pt` | 261 | 43.08 | 30.5 MB | `57e8761`* | `b5fcd8304bdfb55ec467ac221a85f866d3db28fb819aff91b797f3e9c58a9ef0` |
+| e + CE tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `abl_e_ce_tuned_s262.pt` | 262 | 42.54 | 30.5 MB | `57e8761`* | `5480c5fe13b2c549e30786ac7e17d1a0b4d9a8d8362fa7b306f256621ba35d9b` |
+| e + CE tuned (post-hoc, lr 1e-3, dropout 0.3, 40 ep) | `abl_e_ce_tuned_s263.pt` | 263 | 42.19 | 30.5 MB | `57e8761`* | `a79669fc602168b866ece424e5a1fc29b9c19094c81e1e204452142738cb88fd` |
+
+\* trained with the code of commit `e12a849`/`57e8761` (the post-hoc protocol `report/M3_POSTHOC.md`); training code unchanged from `8d59c22` except that `run_seed` returns its log.

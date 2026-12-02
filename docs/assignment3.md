@@ -62,7 +62,8 @@ Official VQA accuracy in %, mean ± std over 3 seeds; models a–d are the M2 ru
 - **H3 not supported:** attention fusion e is 1.12 below concatenation d on val (1.93 on test), with the same sign on all seeds. e and e0 are indistinguishable (+0.04), so the cause is the product fusion, not attention (e0 − d = −1.15). The product is better on counting and worse on "other".
 - **H4 not supported:** soft-score BCE and cross-entropy show no clear effect.
 - The most effective change is adapting the question encoder: fine-tuning the top 2 BERT layers gives +2.15 on val (+2.99 on test) over e, and +1.0 over d, the best result; the comparison is not like for like because d has frozen encoders.
-- Not concluded: other attention designs, tuned schedules, or a concat model with fine-tuned BERT were not run; three seeds measure training noise only.
+- **Post-hoc tuning (exploratory, [protocol](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/M3_POSTHOC.md) committed before the runs):** d, e and e + cross-entropy got the same grid (learning rate {1e-4, 3e-4, 1e-3} × dropout {0.3, 0.5}, 40 epochs, seed 261, validation only). Tuned d 44.15 ± 0.28 vs tuned e 42.83 ± 0.54 on val (−1.33, all seeds); on test 43.55 vs 40.71. The pre-registered verdicts do not change: H3 and H4 remain unsupported (tuned BCE vs CE: +0.22 on val, no clear effect). Tuning moved no model by more than 0.6 points. Limits: the best settings sit on the edge of the grid and no second round was run.
+- Not concluded: other attention designs or schedules, or a concat model with fine-tuned BERT, were not run; three seeds measure training noise only.
 
 ## Error Analysis
 Model e makes about 2,650 errors on the 5,265 validation questions: answers outside the vocabulary 24.6% of errors, other object/scene/attribute 25.2%, yes/no 18.7%, counting 12.3% (36% of these off by one), colour 10.2% (black, brown and blue confused with "white"), annotator disagreement 8.9%. Each group has examples, a hypothesised cause and an improvement idea in the [report](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Report.pdf) (Sec. 3.6). **Support vs conflict:** against text only, the image corrects 580–636 questions and breaks 426–471 per seed; against d, e is right where d is wrong on about 380 questions and wrong where d is right on about 435. Attention maps and examples: [analysis_m3.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/results/analysis_m3.md).
@@ -74,17 +75,18 @@ Changes on model e (val, mean of 3 seeds): hard cross-entropy 42.64 (−0.13, no
 Heads on cached features, RTX 4050 laptop: d 0.45 s/epoch (3.7 M parameters), e 3.78 s/epoch (7.6 M), e + BERT top-2 30.6 s/epoch (21.8 M trainable). Inference on val: d 1.17 M questions/s, e 30 k/s, e + BERT 2.6 k/s. The 15 M3 runs took about 50 minutes of GPU time. Grid features: 3.0 GB, extracted in 32 s.
 
 ## Limitations and Conclusion
-Frozen ImageNet and BERT features (except one ablation), a 7×7 grid without object-level information, one fixed hyperparameter set, three seeds, 15,000 images, and 12.4% of validation questions with an unreachable answer. Conclusion: language priors give most of the accuracy, the image adds a consistent +4.7, question-guided attention did not beat concatenation in this setup, and adapting the question encoder helped most (44.04 test).
+Frozen ImageNet and BERT features (except one ablation), a 7×7 grid without object-level information, one fixed hyperparameter set in the pre-registered runs and a small post-hoc grid, three seeds, 15,000 images, and 12.4% of validation questions with an unreachable answer. Conclusion: language priors give most of the accuracy, the image adds a consistent +4.7, question-guided attention did not beat concatenation in this setup, and adapting the question encoder helped most (44.04 test).
 
 ## Links
 - Dataset proposal: [GitHub](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/PROPOSAL.md)
 - Source code: [GitHub](https://github.com/tapstoptap/deep-learning-261/tree/main/assignment3)
 - Final report (PDF): [CHOCO_A3_Report.pdf](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Report.pdf)
 - Slides (PDF): [CHOCO_A3_Slides.pdf](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Slides.pdf)
+- Post-hoc tuning protocol: [M3_POSTHOC.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/M3_POSTHOC.md), results [posthoc_results.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/results/posthoc_results.md)
 - M3 design (pre-registered): [M3_DESIGN.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/M3_DESIGN.md); earlier draft: [M2_DRAFT.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/M2_DRAFT.md)
 - Reproduction instructions: [README.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/README.md)
 - Checkpoints: [CHECKPOINTS.md](https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/CHECKPOINTS.md) (release assets, SHA-256 hashes, commands)
 - YouTube presentation video: link added after upload
 
 ## AI Usage Disclosure (Assignment 3)
-AI assistance (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) was used under the student's direction to plan, implement, run and draft the M3 experiments, report, slides and this page. See [AI_USAGE.md](https://github.com/tapstoptap/deep-learning-261/blob/main/AI_USAGE.md) for the full log (entries #10–#17).
+AI assistance (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) was used under the student's direction to plan, implement, run and draft the M3 experiments (including the post-hoc tuning the student requested), report, slides and this page. See [AI_USAGE.md](https://github.com/tapstoptap/deep-learning-261/blob/main/AI_USAGE.md) for the full log (entries #10–#17).
