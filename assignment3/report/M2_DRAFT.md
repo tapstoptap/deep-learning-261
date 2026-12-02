@@ -193,4 +193,4 @@ Checks made: the val oracle (88.54) and train coverage (86.59) reproduce the M1 
 
 ## 11. AI usage disclosure
 
-AI tools (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) were used under the student's direction and decisions to plan the M2 experiments, write the code, run feature extraction, training and evaluation, and draft this report, the README and the Pages text. The full record, with prompts, affected files, verification and the responsible member, is in [AI_USAGE.md](../../AI_USAGE.md), entry #16.
+AI tools (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) were used under the student's direction and decisions to plan the M2 experiments, write the code, run feature extraction, training and evaluation, and draft this report, the README and the Pages text. The full record, with prompts, affected files, verification and the responsible member, is in [AI_USAGE.md](../../AI_USAGE.md), entry #11.

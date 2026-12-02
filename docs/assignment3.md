@@ -89,4 +89,4 @@ Frozen ImageNet and BERT features (except one ablation), a 7×7 grid without obj
 - YouTube presentation video: [https://youtu.be/Xk3MhGZ30Co](https://youtu.be/Xk3MhGZ30Co)
 
 ## AI Usage Disclosure (Assignment 3)
-AI assistance (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) was used under the student's direction to plan, implement, run and draft the M3 experiments (including the post-hoc tuning the student requested), report, slides and this page. See [AI_USAGE.md](https://github.com/tapstoptap/deep-learning-261/blob/main/AI_USAGE.md) for the full log (entries #10–#17).
+AI assistance (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) was used under the student's direction to plan, implement, run and draft the M3 experiments (including the post-hoc tuning the student requested), report, slides and this page. See [AI_USAGE.md](https://github.com/tapstoptap/deep-learning-261/blob/main/AI_USAGE.md) for the full log (entries #10–#12).
