@@ -1,0 +1,151 @@
+{
+ "grid": {
+  "lr": [
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "dropout": [
+   0.3,
+   0.5
+  ],
+  "epochs": 40,
+  "seed": 261
+ },
+ "runs": {
+  "d": [
+   {
+    "lr": 0.0001,
+    "dropout": 0.3,
+    "best_val": 43.992406129837036,
+    "best_epoch": 39
+   },
+   {
+    "lr": 0.0001,
+    "dropout": 0.5,
+    "best_val": 44.47103142738342,
+    "best_epoch": 40
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.3,
+    "best_val": 43.68661046028137,
+    "best_epoch": 16
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.5,
+    "best_val": 44.15764510631561,
+    "best_epoch": 32
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.3,
+    "best_val": 43.59164237976074,
+    "best_epoch": 30
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.5,
+    "best_val": 44.15004551410675,
+    "best_epoch": 20
+   }
+  ],
+  "e": [
+   {
+    "lr": 0.0001,
+    "dropout": 0.3,
+    "best_val": 41.42070114612579,
+    "best_epoch": 30
+   },
+   {
+    "lr": 0.0001,
+    "dropout": 0.5,
+    "best_val": 41.53086543083191,
+    "best_epoch": 26
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.3,
+    "best_val": 42.30009615421295,
+    "best_epoch": 15
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.5,
+    "best_val": 42.30199158191681,
+    "best_epoch": 15
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.3,
+    "best_val": 43.01804006099701,
+    "best_epoch": 15
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.5,
+    "best_val": 42.96296238899231,
+    "best_epoch": 23
+   }
+  ],
+  "e_ce": [
+   {
+    "lr": 0.0001,
+    "dropout": 0.3,
+    "best_val": 40.94776511192322,
+    "best_epoch": 12
+   },
+   {
+    "lr": 0.0001,
+    "dropout": 0.5,
+    "best_val": 41.53086543083191,
+    "best_epoch": 12
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.3,
+    "best_val": 42.02089011669159,
+    "best_epoch": 6
+   },
+   {
+    "lr": 0.0003,
+    "dropout": 0.5,
+    "best_val": 42.457735538482666,
+    "best_epoch": 9
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.3,
+    "best_val": 43.084517121315,
+    "best_epoch": 5
+   },
+   {
+    "lr": 0.001,
+    "dropout": 0.5,
+    "best_val": 42.60018765926361,
+    "best_epoch": 8
+   }
+  ]
+ },
+ "selected": {
+  "d": {
+   "lr": 0.0001,
+   "dropout": 0.5,
+   "best_val": 44.47103142738342,
+   "best_epoch": 40
+  },
+  "e": {
+   "lr": 0.001,
+   "dropout": 0.3,
+   "best_val": 43.01804006099701,
+   "best_epoch": 15
+  },
+  "e_ce": {
+   "lr": 0.001,
+   "dropout": 0.3,
+   "best_val": 43.084517121315,
+   "best_epoch": 5
+  }
+ }
+}

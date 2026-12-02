@@ -25,6 +25,7 @@ from utils.metrics import per_question, summarise
 M2_CONFIGS = ["unimodal_b", "unimodal_a", "fusion_simple"]
 M3_CONFIGS = ["fusion_improved", "abl_e_nogrid_attn", "abl_e_ce", "abl_e_k1000", "abl_e_bert_ft2"]
 ZERO_CONFIGS = ["fusion_simple", "fusion_improved"]
+POSTHOC_CONFIGS = ["fusion_simple_tuned", "fusion_improved_tuned", "abl_e_ce_tuned"]  # report/M3_POSTHOC.md
 
 
 class Zero:
@@ -56,12 +57,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=["val", "test"], required=True)
     ap.add_argument("--force", action="store_true", help="overwrite existing test results")
+    ap.add_argument("--posthoc", action="store_true", help="evaluate the post-hoc tuned models only")
     args = ap.parse_args()
-    out_path = A3 / "results" / f"eval_{args.split}_m3.json"
+    tag = "posthoc" if args.posthoc else "m3"
+    out_path = A3 / "results" / f"eval_{args.split}_{tag}.json"
     if args.split == "test" and out_path.exists() and not args.force:
         sys.exit(f"{out_path} exists: test is evaluated once per final checkpoint")
 
-    configs = (M2_CONFIGS if args.split == "val" else []) + M3_CONFIGS
+    configs = POSTHOC_CONFIGS if args.posthoc else (M2_CONFIGS if args.split == "val" else []) + M3_CONFIGS
     data = load_rows(["train", args.split])
     rows = data[args.split]
     store = grid_store("train2014" if args.split == "val" else "val2014")
@@ -110,19 +113,19 @@ def main():
     for name in configs:
         cfg = yaml.safe_load(open(A3 / "configs" / f"{name}.yaml"))
         run(name, cfg, name)
-    for name in ZERO_CONFIGS:
+    for name in [] if args.posthoc else ZERO_CONFIGS:
         cfg = yaml.safe_load(open(A3 / "configs" / f"{name}.yaml"))
         for zero in ("image", "text"):
             run(f"{name}|zero_{zero}", cfg, name, zero)
 
-    if args.split == "val":  # the M2 models must reproduce the M2 val numbers
+    if args.split == "val" and not args.posthoc:  # the M2 models must reproduce the M2 val numbers
         m2 = json.loads((A3 / "results" / "eval_val.json").read_text())["models"]
         for name in M2_CONFIGS:
             d = abs(res["models"][name]["mean"]["vqa_acc"] - m2[name]["mean"]["vqa_acc"])
             print(f"M2 check {name}: |difference to eval_val.json| = {d:.4f}")
             assert d < 0.05, name
     out_path.write_text(json.dumps(res, indent=1))
-    np.savez_compressed(A3 / "results" / f"preds_{args.split}_m3.npz", **preds)
+    np.savez_compressed(A3 / "results" / f"preds_{args.split}_{tag}.npz", **preds)
 
 
 if __name__ == "__main__":
