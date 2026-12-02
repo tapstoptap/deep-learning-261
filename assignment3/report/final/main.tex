@@ -1,0 +1,64 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=2.6cm,right=2.6cm,top=2.4cm,bottom=2.4cm,includeheadfoot,headheight=32pt]{geometry}
+\usepackage{graphicx,float,amsmath,amssymb,array,url,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\definecolor{hcmutblue}{RGB}{0,51,128}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\contentsname}{Table of Contents}
+\newcommand{\tabin}[1]{\begingroup\small\resizebox{\textwidth}{!}{\input{#1}}\endgroup}
+\hypersetup{pdftitle={Assignment 3 Report - Multimodal Deep Learning: VQA on a VQA v2 subset},pdfauthor={Group choco (99 - PTQ)}}
+
+% header as in the A2 report: university and faculty at the left, logo at the right, rule below
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Ho Chi Minh City University of Technology\\ Faculty of Computer Science and Engineering}
+\fancyhead[R]{\raisebox{-0.6\height}{\includegraphics[height=0.95cm]{graphics/hcmut.png}}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.4cm}
+{\large\scshape Vietnam National University Ho Chi Minh City\\
+Ho Chi Minh City University of Technology\\
+Faculty of Computer Science and Engineering}\\[0.9cm]
+\includegraphics[width=4cm]{graphics/hcmut.png}\\[0.9cm]
+{\color{hcmutblue}\rule{\textwidth}{0.6pt}}\\[0.8cm]
+{\LARGE\bfseries ASSIGNMENT 3 REPORT}\\[0.7cm]
+{\Large\bfseries MULTIMODAL DEEP LEARNING:\\VISUAL QUESTION ANSWERING}\\[0.5cm]
+{\large\itshape A Comparative Study on a VQA v2 Subset:\\
+Unimodal Baselines, Concatenation Fusion and Question-Guided Attention}\\[0.7cm]
+{\color{hcmutblue}\rule{\textwidth}{0.6pt}}\\[0.8cm]
+\begin{tabular}{r@{\hspace{0.5em}}l@{\hspace{3.4cm}}r}
+Course: & CO3133 -- Deep Learning and Its Applications & \\
+Semester: & 261 & \\
+Advisor: & Prof. Lê Thành Sách & \\
+Class: & CC01 & \\
+Group: & choco (99 -- PTQ) & \\
+Student(s): & Nguyễn Minh Quang & 2453052\\
+ & Nguyễn Minh Phúc & 2453005\\
+ & Nguyễn Thanh Thế & 2453191\\
+\end{tabular}\\[1.1cm]
+{\large HO CHI MINH CITY, DECEMBER 2026}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{part1_data}
+\input{part2_method}
+\input{part3_results}
+\input{part4_end}
+
+\end{document}

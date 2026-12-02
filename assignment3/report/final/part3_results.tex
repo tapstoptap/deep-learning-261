@@ -1,0 +1,87 @@
+\section{Implementation Results}
+All accuracies are VQA accuracy in \%. Trained models report the mean $\pm$ sample standard deviation over seeds 261, 262 and 263. Models a--d are the unchanged M2 runs. Validation chooses epochs and judges hypotheses; test was evaluated once, after the validation results were reviewed, and changed no choice.
+
+\subsection{Training Behaviour}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/training_curves_m3.png}
+  \caption{Training loss and validation VQA accuracy per epoch (mean of 3 seeds, band = min--max). The M2 curves for b, c and d are in the M2 draft.}
+\end{figure}
+\begin{itemize}
+  \item \textbf{d, concat:} reaches 43.2 by epoch 9 and then improves little (43.54 at epoch 20) while training loss keeps falling (2.12): mild overfitting.
+  \item \textbf{e0 and e (attention, no BERT training):} start slowly (about 40.0 at epoch 9) and rise until about epoch 15; at epoch 20 they are at 42.44 and 42.12, with higher training loss than d (2.85 and 2.68). Their best epochs are 11--17, so 20 epochs are enough, but they are \emph{not} limited by under-training of the loss: they fit the training data worse than d and also generalise worse.
+  \item \textbf{e + BERT top-2:} learns as slowly at first, then overtakes d at about epoch 8 and stays at about 44.2--44.8 from epoch 10 on; training loss reaches 1.80, the lowest of all models.
+  \item \textbf{Implementation notes.} The first-epoch loss is large for every model (15.3 for d up to 19.8 for e0, seed 261) because it is summed over 771 outputs; it is slightly higher for the product models and falls below 5.5 in epoch 2 for all of them. No learning-rate change was made. Training the BERT layers required storing only the trainable weights in the checkpoint (87~MB instead of 440~MB). Model checkpoints are selected by best validation accuracy (Sec.~\ref{sec:setup}); no scheduler or early stopping is used.
+\end{itemize}
+
+\subsection{Quantitative Results}
+\begin{table}[H]\centering\caption{Main comparison on validation ($n=5{,}265$; oracle ceiling 88.54).}\tabin{../../results/tables/main_val.tex}\end{table}
+\begin{table}[H]\centering\caption{Main comparison on test ($n=26{,}221$; oracle ceiling 87.10). Models a--d are the M2 test results.}\tabin{../../results/tables/main_test.tex}\end{table}
+The test results confirm the validation ordering: image only (24.29) $<$ prior (31.85) $<$ text only (38.59) $<$ attention e (41.05) $<$ product e0 (41.55) $<$ concat d (42.98) $<$ e with BERT top-2 trained (44.04, Table~\ref{tab:abl-test}). Trained models score 0.6--1.7 points lower on test than on validation (the prior is unchanged), as expected for a split drawn from different COCO images (val2014) and not used for epoch selection.
+
+\subsection{Hypotheses}
+\begin{table}[H]\centering\caption{Pre-registered criteria applied to the validation runs. ``a$>$b'' means the first configuration is better; ``b$>$a'' the second.}\tabin{../../results/tables/verdicts.tex}\end{table}
+\begin{itemize}
+  \item \textbf{H1 (partly supported, M2).} Text only beats image only on every seed (val $+13.5$ to $+13.9$), but the gap is largest on number and other, not on yes/no: the image-only model answers ``yes'' or ``no'' for 96--98\% of questions because it cannot see which kind of answer is asked, which also puts it below the question-type prior.
+  \item \textbf{H2 (partly supported, M2).} Adding the image to the question helps ``other'' ($+9.1$ to $+9.7$) and ``what color'', but not number.
+  \item \textbf{H3 (not supported).} Attention fusion e is \emph{worse} than concatenation d by $1.12$ points (val; $1.93$ on test): negative on all seeds and larger than twice the standard deviation. It gains on number ($+2.9$ to $+4.5$) and loses on ``other'' ($-2.8$ to $-4.5$).
+  \item \textbf{A1b (attention has no clear effect).} e and e0 are not distinguishable ($+0.04$, mixed signs), so \emph{the loss against d is not caused by the attention mechanism}; it comes with replacing concatenation by an element-wise product on a lower-capacity joint space ($e_0-d=-1.15$). The product fuses question and image at one 1024-d layer; concatenation gives the head the full 2816 features.
+  \item \textbf{H4 (not supported).} Soft-score BCE and cross-entropy on the majority answer cannot be separated on validation ($+0.13$, mixed signs). On test, cross-entropy is $+0.66$ higher; as test changes no decision, we report it without drawing a conclusion.
+\end{itemize}
+
+\subsection{Ablation Study}
+\begin{table}[H]\centering\caption{Ablations of model e on validation. ``\% of oracle'' is the accuracy divided by the oracle ceiling of that vocabulary.}\tabin{../../results/tables/ablation_val.tex}\end{table}
+\begin{table}[H]\centering\caption{The same ablations on test.}\label{tab:abl-test}\tabin{../../results/tables/ablation_test.tex}\end{table}
+\begin{table}[H]\centering\caption{Modality zeroed at test time (no retraining), validation.}\tabin{../../results/tables/zeroing_val.tex}\end{table}
+\begin{itemize}
+  \item \textbf{A3, vocabulary $K=1000$.} The oracle ceiling rises by 1.00 (88.54 to 89.54) but accuracy changes by $-0.08$ (test $0.00$), as hypothesised: the 229 extra answers have at most four training examples each, so the classifier does not learn to predict them. $K=771$ is kept.
+  \item \textbf{A4, fine-tuning the top 2 BERT layers} is the only change that helps beyond noise: $+2.15$ on validation (all seeds $+1.9$ to $+2.4$) and $+2.99$ on test. It improves ``other'' by $5.7$--$7.1$ points and colour questions by about $7.4$--$8.2$, and costs $0.6$--$2.7$ on yes/no and $1.0$--$3.7$ on number. Task-specific question representations matter much more than the choice of fusion operation. This model (e + BERT) is the best overall, $+1.04$ over d on validation and $+1.06$ on test. The comparison is not like for like: d keeps BERT frozen, and a concat model with fine-tuned BERT was not run.
+  \item \textbf{A5, zeroing.} Without the image, d falls to 36.56 (3 points below text-only b, 39.19) and e to 32.16: the fusion models have learnt to rely on the image, mainly for ``other'' (d: 30.56 $\rightarrow$ 17.05; e: 26.75 $\rightarrow$ 9.76). Yes/no is nearly unchanged for d (66.71 $\rightarrow$ 65.14), i.e.\ the image adds little for yes/no in these models. Without the question both models collapse far below the image-only baseline (12.57 and 9.01, against 25.55; the standard deviation of e is 11.9 because predictions change drastically with the seed): a zero question vector is out of the training distribution, so this measures dependence rather than a usable image-only model.
+\end{itemize}
+
+\subsection{Support and Conflict Cases}
+\begin{table}[H]\centering\caption{Right (VQA accuracy 1) and wrong (0) answers of e against b and d, validation, per seed.}\tabin{../../results/tables/support_conflict.tex}\end{table}
+\begin{table}[H]\centering\caption{Support and conflict counts by answer type (mean of 3 seeds).}\tabin{../../results/tables/support_conflict_by_type.tex}\end{table}
+Against the text-only model, the image \emph{supports} the question (e right, b wrong) on 580--636 questions and \emph{conflicts} with it (e wrong, b right) on 426--471. The image therefore helps more often than it misleads, mostly on ``other'' (276 support against 153 conflict on average) and about equally on yes/no (262 against 241). Against concat fusion d, e is right where d is wrong on about 380 questions and wrong where d is right on about 435; the conflicts concentrate on ``other'' (202 against 124) while e is ahead on number (70 against 49): the two fusion designs err on different questions. Examples (seed 261) are in Table~\ref{tab:examples}. In the ``support'' rows the image corrects a counting or attribute guess that the question prior gets wrong (``How many chairs are in this room?'', text only 2, e 4); in the ``conflict'' rows e overrides a correct prior answer with a visual impression (``Is she wearing Adidas brand?'', text only yes, e no).
+\begin{table}[H]\centering\caption{Examples of each group, validation seed 261, five random per group (image ids in \texttt{results/tables/examples.tex}). ``Partly right'': e scores 0.3 to 0.6 because only some annotators gave its answer.}\label{tab:examples}\tabin{../../results/tables/examples_short.tex}\end{table}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/attention_grid.png}
+  \caption{Question-guided attention of model e (seed 261) over the $7\times7$ grid for validation questions: rows are support, partly right, conflict and failure cases; the photographs are not shown for licensing reasons (image ids are given under each map). Mean attention entropy is 4.65 bits against 5.61 for uniform attention, so the weights are peaked but spread over several regions; the maps cannot be checked against object locations without the photos.}
+\end{figure}
+
+\subsection{Error Analysis}
+Model e makes 2{,}645--2{,}655 errors (VQA accuracy 0) on the 5{,}265 validation questions. Each error is assigned to the first matching group in this order.
+\begin{table}[H]\centering\caption{Error groups of model e, validation (mean of 3 seeds).}\tabin{../../results/tables/error_groups_short.tex}\end{table}
+\begin{itemize}
+  \item \textbf{Answer outside the vocabulary (24.6\% of errors).} The majority answer is not among the 771 classes (``What emotion is the woman feeling?'' $\rightarrow$ ``happiness''), so no prediction can match it. \emph{Improvement:} larger $K$ (tested: no gain) or a generative answer head.
+  \item \textbf{Annotator disagreement (8.9\%).} No answer was given by three annotators, so the best reachable score is below 1. The soft targets already take this into account. \emph{Improvement:} cleaner labels.
+  \item \textbf{Yes/no wrong (18.7\%).} e answers ``yes'' on 49.0\% of yes/no questions (truth 50.1\%), d on 52.9\% and text only on 38.7\%: the image removes the text model's ``no'' bias, but one pooled or attended vector often cannot settle fine details (``Is the boat tied to the dock?''). \emph{Improvement:} finer or object-level image features.
+  \item \textbf{Counting wrong (12.3\%).} 36\% of the wrong counts are off by exactly one. A $7\times7$ grid with softmax attention averages over regions, which loses the number of instances. \emph{Improvement:} detector features and count supervision.
+  \item \textbf{Colour wrong (10.2\%).} The most frequent confusions put ``white'' for black (47 over 3 seeds), brown (42) and blue (33), and blue or red for white: a bias towards the most frequent colour when the right region is not located. \emph{Improvement:} region features, finer grid.
+  \item \textbf{Other object, scene or attribute wrong (25.2\%).} Fine-grained recognition and reasoning beyond a frozen ImageNet encoder (``What is on the ceiling?'' $\rightarrow$ ``lights''; e: ``white''), and near-synonyms (``floral'' against ``flowers'') that exact matching counts as wrong. \emph{Improvement:} fine-tune the image encoder, or use a vision-language pretrained encoder.
+\end{itemize}
+
+\subsection{Compute Cost}
+\begin{table}[H]\centering\caption{Parameters and cost on the RTX 4050 laptop GPU (6~GB), heads on cached features. Inference is measured on the validation split with batch size 1024 and includes the on-the-fly BERT forward pass for the last row.}\tabin{../../results/tables/cost.tex}\end{table}
+Caching the features is a one-off cost: ResNet-50 pooled features for 15{,}000 images took about 21~s (M1 benchmark) and the $7\times7$ grid 32~s (3.0~GB on disk, 2~GB of it on the GPU during training); BERT features for 79{,}731 questions took 31~s. Attention (e) multiplies the training time per epoch by 8.4 and cuts inference throughput by a factor of 39 relative to d, doubles the parameters and is $1.1$ points worse. Fine-tuning two BERT layers costs 68$\times$ the time of d per epoch (30.6~s) and 456$\times$ lower inference throughput (2.6k questions/s) for $+1.0$ over d: it is the best accuracy but not the best accuracy per second. In total, M3 needed about 50~minutes of GPU time for 15 trained runs.
+
+\subsection{Post-hoc Tuning (exploratory)}\label{sec:posthoc}
+\textbf{Status.} The pre-registered verdicts above were not changed. After they were known, including the single test run, we asked whether H3 and H4 would change if every model got a fair hyperparameter search. The protocol was written and committed before any search run (\texttt{assignment3/report/M3\_POSTHOC.md}): models d, e and e with cross-entropy received the \emph{same} grid (learning rate $\{10^{-4},3\cdot10^{-4},10^{-3}\}\times$ dropout $\{0.3,0.5\}$, 40 epochs, seed 261, validation only); the setting with the best validation accuracy was then trained with three seeds and evaluated once on test. This section is post-hoc and should be read as exploratory.
+\begin{table}[H]\centering\caption{Post-hoc search on seed 261 (validation VQA accuracy, best epoch kept). The selected setting of each model is marked.}\tabin{../../results/tables/posthoc_search.tex}\end{table}
+\begin{table}[H]\centering\caption{Tuned and untuned models, validation (3 seeds).}\tabin{../../results/tables/posthoc_val.tex}\end{table}
+\begin{table}[H]\centering\caption{Tuned and untuned models, test (3 seeds; evaluated once).}\tabin{../../results/tables/posthoc_test.tex}\end{table}
+\begin{table}[H]\centering\caption{Decision rule applied to validation, first minus second.}\tabin{../../results/tables/posthoc_verdicts.tex}\end{table}
+\begin{itemize}
+  \item \textbf{H3$'$ (tuned e vs tuned d): not supported.} Concatenation still wins: $-1.33$ on validation (all seeds $-0.8$ to $-1.7$, larger than twice the std) and $-2.84$ on test (tuned d 43.55, tuned e 40.71). The tuned gap is slightly \emph{larger} than the untuned one ($-1.12$ on validation, $-1.93$ on test).
+  \item \textbf{H4$'$ (tuned BCE vs tuned cross-entropy): no clear effect on validation} ($+0.22$, mixed signs). On test cross-entropy is ahead by 0.77 (tuned) and 0.66 (untuned): the same direction in both settings, but test did not enter any choice and validation does not show it, so we make no claim about a loss effect.
+  \item \textbf{Tuning changed little.} The tuned model is within noise of its untuned version on validation for all three models ($+0.27$, $+0.06$, $-0.03$). Concatenation gains the most (test $+0.58$); the two attention models do not improve (test $-0.34$ and $-0.23$).
+  \item \textbf{Limits of the search.} The best setting of d uses the full 40 epochs (best epoch 40 on seed 261), and the best learning rate of e is the largest in the grid, so a longer schedule or a larger learning rate was not tested. The protocol allowed no second round, so none was run. Seed 261 was used both for selection and in the final runs. We did not search other attention architectures, schedulers or weight decay.
+\end{itemize}
+
+\subsection{Comparison and Discussion}
+\textbf{Which model is better and by how much.} Ranked on validation: e + BERT top-2 (44.92) $>$ d concat (43.88) $>$ e0 (42.73) $\approx$ e (42.77) $>$ b (39.19) $>$ prior (31.88) $>$ c (25.55); test gives the same order (44.04, 42.98, 41.55, 41.05, 38.59, 31.85, 24.29), and the best model reaches 50.7\% of the validation oracle ceiling (88.54). The image is useful (+4.7 over text only for d), but all models stay far below the ceiling: the features and the heads are the limit.
+
+\textbf{Why the improved fusion did not beat the simple one.} The evidence points to the fusion operation, not to attention: e = e0 within noise, and e0 is 1.15 below d. With frozen, pooled-then-gridded ImageNet features and one 20-epoch head, the concatenation head is simply easier to optimise (lower training loss at every epoch) and sees more features, while the product fusion is better on counting (+3 to +5 on number) and worse on open questions. A post-hoc search over learning rate and dropout with the same budget for d and e (Sec.~\ref{sec:posthoc}) did not change this: tuned d still beats tuned e by 1.33 points on validation and 2.84 on test. We did not search other attention designs or schedules, so we cannot say that attention \emph{cannot} help here; only that these configurations, pre-registered and then tuned over a small grid, do not.
+
+\textbf{What cannot be concluded.} (i) Only learning rate and dropout were searched (six settings per model, and the best settings of d and e lie on the edge of the grid); head width, schedule and weight decay were not, so e $<$ d is a statement about this protocol. (ii) A concat model with fine-tuned BERT was not run, so the gain from fine-tuning cannot be attributed to the attention model. (iii) BCE against cross-entropy and $K=771$ against 1000 show no effect on validation with three seeds (cross-entropy is about 0.7 ahead on test in both untuned and tuned settings, which we do not interpret); smaller effects cannot be excluded. (iv) The seed standard deviation measures training randomness only, not the sampling error of the split.

@@ -1,0 +1,23 @@
+\section{Limitations and Conclusion}
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{Data:} 15{,}000 images (about 3\% of VQA v2 images); about 2\% of pairs have a wrong majority answer (audit); 12.4\% of validation questions have an answer outside the vocabulary and cannot be predicted. Test is drawn from val2014 images and scores 0.6--1.7 points below validation for trained models.
+  \item \textbf{Method:} frozen ImageNet ResNet-50 and BERT features (except in the BERT ablation); the image is a $7\times7$ grid, with no object-level information; one head per model and one fixed set of hyperparameters in the pre-registered runs plus a small post-hoc grid over learning rate and dropout (Sec.~\ref{sec:posthoc}); no scheduler.
+  \item \textbf{Experiments:} three seeds capture training noise only; small effects (less than about 1 point) are not resolvable. Support/conflict and error groups come from validation, seed 261 for the examples. The attention maps are shown without photographs and were not scored against object locations.
+  \item \textbf{Generalisation:} results are for English VQA v2 questions on COCO images and a classification framing; we did not test other datasets.
+  \item \textbf{Future work:} object-level features, a vision-language pretrained encoder, a fine-tuned concat baseline with the same BERT layers as the best model, and an attention model with its own tuned schedule.
+\end{itemize}
+\subsection{Conclusion}
+\textbf{Answer to the research question.} Language priors explain most of the accuracy on VQA, but the image adds a clear and consistent $+4.7$ points (d against b, validation) and helps most on open questions. Replacing concatenation by question-guided attention did not improve results in this setup (e: $-1.1$ on validation, $-1.9$ on test); the cause is the product fusion, not attention, and the benefit of attention on counting is outweighed by losses on open questions. The most effective change was to adapt the question encoder: fine-tuning the top two BERT layers gave 44.92 on validation and 44.04 on test, the best results, at a large cost in training and inference time. Loss function and answer vocabulary size make no measurable difference on validation. A post-hoc, equal-budget tuning of d and e confirmed the ranking (tuned d 43.55 against tuned e 40.71 on test), so the result does not come from an untuned attention model.
+
+\section{Reproducibility and Links}
+\begin{itemize}
+  \item Code: \url{https://github.com/tapstoptap/deep-learning-261/tree/main/assignment3}; assignment page: \url{https://tapstoptap.github.io/deep-learning-261/assignment3}.
+  \item Pre-registered design: \texttt{assignment3/report/M3\_DESIGN.md}; all numbers in this report are generated from \texttt{results/*.json} by \texttt{src/report\_tables\_m3.py} and \texttt{src/analysis.py}.
+  \item Checkpoints: see \texttt{assignment3/CHECKPOINTS.md} (release assets with SHA-256 hashes, and the commands that reproduce them). Checkpoints are selected by best validation accuracy.
+  \item Reproduce: \texttt{python src/extract\_features.py; python src/extract\_grid.py; python src/train.py --config configs/<name>.yaml} for the nine configurations, then \texttt{python src/evaluate\_m3.py --split val} and \texttt{--split test} (once), \texttt{python src/report\_tables\_m3.py}, \texttt{python src/analysis.py}. Post-hoc: \texttt{python src/tune.py}, the three \texttt{*\_tuned} configurations, \texttt{python src/evaluate\_m3.py --posthoc} for each split (once for test) and \texttt{python src/report\_tables\_posthoc.py} (protocol: \texttt{assignment3/report/M3\_POSTHOC.md}).
+  \item YouTube presentation: VIDEO\_URL\_PLACEHOLDER
+\end{itemize}
+
+\section{AI Usage Disclosure}
+AI tools (Claude Opus 5.5 and Claude Sonnet 5.5 via Claude Code) were used under the student's direction and decisions to plan the M3 experiments, write the code, run feature extraction, training, evaluation, analysis and the post-hoc tuning requested by the student, and draft this report, the slides and the Pages text. The student chose the experiments, the final report format and the checkpoint publication route, approved the plan, and reviewed the validation results before authorising the single test run. The decision rules were committed before training. The tables in this report are generated from the result files, and the numbers quoted in the text were spot-checked against them by the AI; the responsible member verifies the final report before submission. The full record, with prompts, affected files, verification and the responsible member, is in \texttt{AI\_USAGE.md} (entry \#17) in the repository.

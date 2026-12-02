@@ -5,6 +5,7 @@ training, evaluation and the M1 statistics share one definition.
 """
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -24,9 +25,22 @@ def split_ids(split):
     return pd.read_csv(SPLITS / f"{split}_question_ids.csv")
 
 
-def load_vocab():
+def load_vocab(k=771):
+    """The committed K = 771 vocabulary, or its extension to the k most frequent train answers."""
     d = json.loads((SPLITS / "answer_vocab.json").read_text())
-    return [d[str(i)] for i in range(len(d))]
+    base = [d[str(i)] for i in range(len(d))]
+    if k == len(base):
+        return base
+    counts = Counter(load_rows(["train"])["train"].mc_answer)  # train rows only, as in make_splits.py
+    ranked = sorted(counts, key=lambda a: (-counts[a], a))
+    assert ranked[:len(base)] == base, "extended vocabulary must start with the committed one"
+    return ranked[:k]
+
+
+def hard_labels(rows, vocab):
+    """Index of the majority answer in the vocabulary, -100 (ignored by the loss) if it is outside."""
+    index = {a: i for i, a in enumerate(vocab)}
+    return np.array([index.get(a, -100) for a in rows.mc_answer], dtype=np.int64)
 
 
 def load_rows(splits):

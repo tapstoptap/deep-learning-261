@@ -1,0 +1,59 @@
+{
+ "verdicts": {
+  "H3': tuned e vs tuned d": {
+   "mean_diff": -1.3276328643163045,
+   "per_seed": [
+    -1.4529883861541748,
+    -0.8072137832641602,
+    -1.7226964235305786
+   ],
+   "same_sign": true,
+   "larger_than_2std": true,
+   "verdict": "b>a"
+  },
+  "H4': tuned e (BCE) vs tuned e + CE": {
+   "mean_diff": 0.21842718124389648,
+   "per_seed": [
+    -0.06647109985351562,
+    0.6989598274230957,
+    0.022792816162109375
+   ],
+   "same_sign": false,
+   "larger_than_2std": false,
+   "verdict": "no clear effect"
+  },
+  "tuned d vs untuned d": {
+   "mean_diff": 0.26970406373341876,
+   "per_seed": [
+    0.32098591327667236,
+    0.24881064891815186,
+    0.23931562900543213
+   ],
+   "same_sign": true,
+   "larger_than_2std": false,
+   "verdict": "no clear effect"
+  },
+  "tuned e vs untuned e": {
+   "mean_diff": 0.05761682987213135,
+   "per_seed": [
+    0.30389726161956787,
+    0.4140615463256836,
+    -0.5451083183288574
+   ],
+   "same_sign": false,
+   "larger_than_2std": false,
+   "verdict": "no clear effect"
+  },
+  "tuned e + CE vs untuned e + CE": {
+   "mean_diff": -0.029756625493367512,
+   "per_seed": [
+    0.4843294620513916,
+    -0.6989568471908569,
+    0.1253575086593628
+   ],
+   "same_sign": false,
+   "larger_than_2std": false,
+   "verdict": "no clear effect"
+  }
+ }
+}

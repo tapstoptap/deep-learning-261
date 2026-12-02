@@ -1,0 +1,195 @@
+{
+ "support_conflict": {
+  "e_vs_unimodal_b_s261": {
+   "both_right": 1119,
+   "e_right_other_wrong": 580,
+   "e_wrong_other_right": 426,
+   "both_wrong": 2056
+  },
+  "e_vs_unimodal_b_s262": {
+   "both_right": 1096,
+   "e_right_other_wrong": 612,
+   "e_wrong_other_right": 463,
+   "both_wrong": 2047
+  },
+  "e_vs_unimodal_b_s263": {
+   "both_right": 1042,
+   "e_right_other_wrong": 636,
+   "e_wrong_other_right": 471,
+   "both_wrong": 2002
+  },
+  "e_vs_fusion_simple_s261": {
+   "both_right": 1348,
+   "e_right_other_wrong": 361,
+   "e_wrong_other_right": 426,
+   "both_wrong": 2036
+  },
+  "e_vs_fusion_simple_s262": {
+   "both_right": 1329,
+   "e_right_other_wrong": 391,
+   "e_wrong_other_right": 445,
+   "both_wrong": 2032
+  },
+  "e_vs_fusion_simple_s263": {
+   "both_right": 1323,
+   "e_right_other_wrong": 386,
+   "e_wrong_other_right": 433,
+   "both_wrong": 2046
+  }
+ },
+ "examples": {
+  "support (e right, b wrong)": {
+   "count": 580,
+   "question_ids": [
+    186777002,
+    202861001,
+    257102015,
+    330256008,
+    336569009
+   ]
+  },
+  "conflict (b right, e wrong)": {
+   "count": 426,
+   "question_ids": [
+    219674002,
+    231078012,
+    290354002,
+    338642003,
+    340345009
+   ]
+  },
+  "failure (b, d, e all wrong)": {
+   "count": 1708,
+   "question_ids": [
+    184585000,
+    203611001,
+    270906000,
+    331076002,
+    334259003
+   ]
+  },
+  "partly right (e scores 0.3 to 0.6, annotators split)": {
+   "count": 750,
+   "question_ids": [
+    180466006,
+    189778013,
+    248850000,
+    311469006,
+    312494000
+   ]
+  }
+ },
+ "error_groups": {
+  "answer outside vocabulary": {
+   "counts_by_seed": [
+    650,
+    660,
+    647
+   ],
+   "mean_count": 652.3333333333334,
+   "pct_of_errors": 24.61003599963846,
+   "pct_of_val": 12.389996834441279
+  },
+  "annotator disagreement": {
+   "counts_by_seed": [
+    233,
+    239,
+    235
+   ],
+   "mean_count": 235.66666666666666,
+   "pct_of_errors": 8.890731255197403,
+   "pct_of_val": 4.476100031655586
+  },
+  "yes/no wrong": {
+   "counts_by_seed": [
+    494,
+    481,
+    515
+   ],
+   "mean_count": 496.6666666666667,
+   "pct_of_errors": 18.73760519828931,
+   "pct_of_val": 9.433364988920545
+  },
+  "counting wrong": {
+   "counts_by_seed": [
+    331,
+    321,
+    330
+   ],
+   "mean_count": 327.3333333333333,
+   "pct_of_errors": 12.349337362671651,
+   "pct_of_val": 6.217157328268439
+  },
+  "colour wrong": {
+   "counts_by_seed": [
+    268,
+    286,
+    257
+   ],
+   "mean_count": 270.3333333333333,
+   "pct_of_errors": 10.198417532907445,
+   "pct_of_val": 5.1345362456473564
+  },
+  "other object/scene/attribute wrong": {
+   "counts_by_seed": [
+    669,
+    668,
+    668
+   ],
+   "mean_count": 668.3333333333334,
+   "pct_of_errors": 25.21387265129573,
+   "pct_of_val": 12.69389047166825
+  }
+ },
+ "extra": {
+  "unimodal_b_pred_yes_rate_on_yes_no": 0.3867735470941884,
+  "fusion_simple_pred_yes_rate_on_yes_no": 0.5293921175684703,
+  "fusion_improved_pred_yes_rate_on_yes_no": 0.49014696058784235,
+  "gt_yes_rate_on_yes_no": 0.501002004008016,
+  "counting_errors_off_by_one_share": 0.36029624669592186,
+  "colour_top_confusions_gt_to_pred_3seed_counts": [
+   [
+    "black",
+    "white",
+    47
+   ],
+   [
+    "brown",
+    "white",
+    42
+   ],
+   [
+    "blue",
+    "white",
+    33
+   ],
+   [
+    "white",
+    "blue",
+    32
+   ],
+   [
+    "red",
+    "white",
+    28
+   ],
+   [
+    "white",
+    "red",
+    27
+   ],
+   [
+    "red",
+    "black",
+    26
+   ],
+   [
+    "green",
+    "white",
+    23
+   ]
+  ]
+ },
+ "attention_entropy_mean_bits": 4.646420001983643,
+ "attention_entropy_uniform_bits": 5.614709844115208
+}
