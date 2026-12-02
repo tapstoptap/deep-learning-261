@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrr}
+\hline
+model & trainable params & total params & s/epoch & train s, 3 seeds & best epoch (261, 262, 263) & inference questions/s (val, bs 1024) \\
+\hline
+c: image only & 2,892,547 & 2,892,547 & 0.36 & 22 & 20, 4, 16 & 1,579,387 \\
+b: text only & 1,579,267 & 1,579,267 & 0.27 & 17 & 19, 18, 20 & 2,548,431 \\
+d: concat fusion & 3,680,515 & 3,680,515 & 0.45 & 27 & 20, 17, 9 & 1,166,024 \\
+e0: product, mean grid & 4,727,555 & 4,727,555 & 1.37 & 83 & 19, 15, 17 & 68,729 \\
+e: attention fusion & 7,614,212 & 7,614,212 & 3.78 & 227 & 16, 11, 17 & 30,025 \\
+e + CE & 7,614,212 & 7,614,212 & 3.77 & 226 & 8, 6, 8 & 30,031 \\
+e + K = 1000 & 7,848,937 & 7,848,937 & 3.79 & 228 & 15, 18, 20 & 30,064 \\
+e + BERT top-2 & 21,789,956 & 117,096,452 & 30.56 & 1834 & 15, 13, 13 & 2,556 \\
+\hline
+\end{tabular}

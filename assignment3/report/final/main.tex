@@ -1,0 +1,46 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx,float,amsmath,amssymb,array,url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\newcommand{\tabin}[1]{\begingroup\small\resizebox{\textwidth}{!}{\input{#1}}\endgroup}
+\hypersetup{pdftitle={Assignment 3 Report - Multimodal Deep Learning: VQA on a VQA v2 subset},pdfauthor={Group choco (99 - PTQ)}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Vietnam National University Ho Chi Minh City\\Ho Chi Minh City University of Technology\\Faculty of Computer Science and Engineering}\\[2.2cm]
+{\Large\textbf{ASSIGNMENT 3 REPORT}}\\[0.6cm]
+{\LARGE\textbf{MULTIMODAL DEEP LEARNING}}\\[0.5cm]
+{\large Visual Question Answering on a VQA v2 Subset:\\Unimodal Baselines, Concatenation Fusion and Question-Guided Attention}\\[2.4cm]
+\begin{tabular}{ll}
+Course: & CO3133 -- Deep Learning and Its Applications\\[3pt]
+Semester: & 261\\[3pt]
+Advisor: & Prof. Lê Thành Sách\\[3pt]
+Class: & CC01\\[3pt]
+Group: & choco (99 -- PTQ)\\[3pt]
+Students: & Nguyễn Minh Quang \quad 2453052\\
+ & Nguyễn Minh Phúc \quad 2453005\\
+ & Nguyễn Thanh Thế \quad 2453191\\
+\end{tabular}\\[2.2cm]
+{\small Code: \url{https://github.com/tapstoptap/deep-learning-261} \quad Page: \url{https://tapstoptap.github.io/deep-learning-261/assignment3}}\\[1.2cm]
+HO CHI MINH CITY, DECEMBER 2026
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{part1_data}
+\input{part2_method}
+\input{part3_results}
+\input{part4_end}
+
+\end{document}

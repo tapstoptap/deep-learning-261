@@ -1,0 +1,80 @@
+\section{Methodology}
+
+\subsection{Pipeline Overview}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../../results/figures/pipeline.pdf}
+  \caption{Pipeline from raw paired data to evaluation. The two fusion designs, loss, vocabulary, BERT and the input of each modality are the factors changed by the ablations.}
+\end{figure}
+
+\subsection{Models}
+All trained models share one classifier head, \texttt{LayerNorm} $\rightarrow$ \texttt{Linear}(1024) $\rightarrow$ ReLU $\rightarrow$ Dropout(0.5) $\rightarrow$ \texttt{Linear}(771), and the same frozen encoders. Encoders: ResNet-50 (ImageNet weights, torchvision) for the image and BERT-base-uncased (Hugging Face) for the question. Both stay frozen except in one ablation. Image and question features are L2-normalised before fusion. Image and question are aligned through the \texttt{image\_id} of each annotation.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{llp{7.3cm}}
+\hline
+id & input & description \\
+\hline
+a & question type & prior: most common train answer per official \texttt{question\_type}, no training \\
+c & image & unimodal A: pooled ResNet-50 vector $\rightarrow$ head \\
+b & question & unimodal B: BERT \texttt{[CLS]} $\rightarrow$ head \\
+d & both & simple fusion (intermediate, feature level): concatenation of the two vectors (2816-d) $\rightarrow$ head \\
+e0 & both & control: product fusion on the \emph{mean} of the $7\times7$ grid (no attention) \\
+e & both & improved fusion: question-guided attention over the $7\times7$ grid, then product with the question vector \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Model e.} With region vectors $v_i\in\mathbb{R}^{2048}$ ($i=1..49$) and question vector $q\in\mathbb{R}^{768}$:
+\[
+a_i = w^\top\big(\mathrm{ReLU}(W_v v_i)\odot\mathrm{ReLU}(W_q q)\big),\quad
+\alpha=\mathrm{softmax}(a),\quad \bar v=\sum_i \alpha_i v_i,
+\]
+\[
+h=\mathrm{ReLU}(W_v'\bar v)\odot\mathrm{ReLU}(W_q' q),\qquad \text{logits}=\mathrm{Head}(h),
+\]
+with 1024-d projections. The fusion stage is intermediate (after the encoders, before the classifier) and the fusion operation is an element-wise product weighted by question-dependent spatial attention. Model e has 7.6 M trainable parameters (d: 3.7 M). Model e0 has the same layers without the attention branch, so \emph{attention} is the only difference between e and e0.
+
+\paragraph{Losses.} One output head per model, so there are no separate per-modality losses. The training loss is binary cross-entropy against the soft-score target, summed over the 771 answers and averaged over the batch (one ablation replaces it by cross-entropy on the majority answer). There is no missing modality in this data, so no missing-modality handling is needed; at test time a modality can be zeroed to measure its contribution.
+
+\subsection{Training Setup}
+AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 256, 20 epochs, bf16 autocast, no learning-rate scheduler and no early stopping. The checkpoint with the best validation VQA accuracy is kept. Seeds 261, 262 and 263; deterministic algorithms are enabled. In the BERT ablation, the top two BERT layers are trained with learning rate $2\times10^{-5}$ (rest of the model $10^{-3}$) and the lower layers stay frozen. Hardware: NVIDIA RTX 4050 Laptop GPU (6~GB), Intel i5-12450HX. Software: Python 3.14.4, PyTorch 2.15.0 + CUDA 13.2, torchvision 0.29.2, transformers 5.23.0. \textbf{Hyperparameters were fixed before the first run and never tuned}; the same values are used for every model.
+
+\subsection{Experimental Design}
+The design below was committed before any M3 training run (\texttt{assignment3/report/M3\_DESIGN.md}). \textbf{Decision rule for every comparison:} a difference counts as an effect only if it has the same sign on all three seeds and the absolute difference of the three-seed means exceeds twice the larger standard deviation; otherwise it is reported as ``no clear effect''. Validation selects epochs and judges hypotheses. Test is run once on the final checkpoints and changes no choice.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{1.3cm}p{4.3cm}p{3.3cm}p{5.3cm}}
+\hline
+id & hypothesis & changed factor & supported if \\
+\hline
+H1 & text only (b) $\gg$ image only (c), most on yes/no & input modality & b $-$ c $>0$ on every seed and yes/no gap is the largest \\
+H2 & fusion (d) gains over b mostly on ``other'' and number & adding the image & gains on other and number positive and larger than yes/no gain \\
+H3 & attention fusion (e) beats concatenation (d), mostly on ``other'' & fusion design & e $-$ d $>0$ on every seed (rule) and gain on other $>$ gain on yes/no \\
+H4 & soft-score BCE beats cross-entropy & loss on model e & BCE $-$ CE $>0$ on every seed (rule) \\
+A1b & part of any gain comes from the product operation, not from attention & e vs e0; e0 vs d & rule, for each difference \\
+A3 & $K=1000$ raises the ceiling but changes accuracy by less than 1 point & $K$ on model e & $|$mean difference$|<1$ \\
+A4 & fine-tuning the top 2 BERT layers helps e, mostly on ``other'' & frozen vs top-2 trained & e$_\mathrm{ft} -$ e $>0$ on every seed (rule) \\
+A5 & zeroing the image drops d, e to near text-only; zeroing the question far lower & input zeroed at test time & descriptive \\
+\hline
+\end{tabular}
+\caption{Hypotheses and criteria. Fixed in every comparison: splits, vocabulary (except A3), head, optimiser, epochs, seeds, checkpoint rule. Metric: validation VQA accuracy, overall and per answer type.}
+\end{table}
+
+\subsection{Own Code and Libraries}
+\begin{table}[H]
+\centering
+\begin{tabular}{p{7.2cm}p{7.3cm}}
+\hline
+part & source \\
+\hline
+Split loading, answer normalisation, VQA accuracy, soft targets, oracle ceiling, prior, heads, unimodal and fusion models (including attention), training loop, evaluation, analysis and tables & written in this repository (\texttt{assignment3/src}, \texttt{assignment3/eda}) \\
+ResNet-50 architecture, pretrained weights, image transforms & torchvision \\
+BERT-base model, pretrained weights, tokenizer & Hugging Face transformers \\
+Layers, losses, AdamW, mixed precision & PyTorch \\
+Tables, arrays, configuration files, images, plots & pandas, NumPy, PyYAML, Pillow, matplotlib \\
+\hline
+\end{tabular}
+\end{table}

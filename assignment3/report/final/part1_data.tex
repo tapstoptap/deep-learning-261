@@ -1,0 +1,58 @@
+\section{Problem and Data Description}
+
+\subsection{Problem Formulation}
+\emph{Visual question answering (VQA)}: given a photograph $I$ and an English question $q$ about it, predict a short answer. Real-world uses include assistive tools for people with low vision and image search by question. The difficulty is that the question alone often suggests the answer (``Is there\ldots'' $\rightarrow$ yes), so a system that ignores the image can score well, and the image must be used to go beyond these language priors.
+
+We frame VQA as \textbf{classification over a fixed answer vocabulary}: the $K=771$ most frequent majority answers in the training split. The input is one $(I,q)$ pair and the output is one of 771 classes. The prediction unit is a single question. For a predicted answer $a$ and the ten human answers $g_1,\dots,g_{10}$, the official \emph{VQA accuracy} is
+\[
+  \mathrm{acc}(a)=\frac{1}{10}\sum_{j=1}^{10}\min\!\Big(\frac{|\{i\ne j:\;g_i=a\}|}{3},\,1\Big),
+\]
+after the official answer normalisation. Questions whose majority answer is outside the vocabulary stay in every split and count as unreachable. The \emph{oracle ceiling} (always picking the best in-vocabulary answer) is therefore below 100\%: 88.54\% on validation and 87.10\% on test.
+
+\subsection{Dataset Identity and Scope}
+\begin{itemize}
+  \item \textbf{Dataset:} VQA v2.0, balanced real images (questions and annotations), on MS COCO 2014 images. Sources: \texttt{visualqa.org}, \texttt{cocodataset.org}.
+  \item \textbf{License:} annotations CC BY 4.0; COCO images under the Flickr Terms of Use (research use, no redistribution of images). This repository and the report therefore contain image identifiers and derived statistics only, and all figures of model behaviour show attention maps and text instead of photographs.
+  \item \textbf{Cross-modal validity:} every question was written by an annotator for that specific image, so the two modalities describe the same scene. No pairs were constructed by us.
+  \item \textbf{Subset:} 15{,}000 images and 79{,}731 question--image pairs (about $8\times$ the handbook threshold of about 10{,}000 pairs for VQA). The full official counts (443{,}757 / 214{,}354 questions on 82{,}783 / 40{,}504 images) are reproduced exactly by our loader.
+  \item \textbf{Annotations:} ten free-form human answers per question with confidence flags, one \texttt{answer\_type} (yes/no, number, other), one of 65 \texttt{question\_type} values, and a precomputed majority answer.
+\end{itemize}
+
+\subsection{Exploratory Data Analysis}
+The full analysis, scripts and figures F1--F11 are in \texttt{assignment3/eda/} and the M1 proposal. The points that matter for the results are:
+\begin{itemize}
+  \item \textbf{Missing modality:} 0 missing or unreadable images and 0 empty questions.
+  \item \textbf{Pair quality:} in a manual audit of 100 random pairs, 98 were answerable from the image with a correct majority answer (95\% Wilson interval 93.0--99.4\%); the two failures are genuine annotation errors.
+  \item \textbf{Duplicates:} two near-duplicate image pairs (kept in the same split) and six exact duplicate (image, question) pairs per subset.
+  \item \textbf{Questions per image:} mean about 5.3, maximum 176.
+  \item \textbf{Question length:} with BERT tokens including \texttt{[CLS]} and \texttt{[SEP]}, p95 = 13, p99 = 16, maximum 27 tokens, so the maximum length is set to 32.
+  \item \textbf{Answers:} 5{,}335 distinct majority answers in train with a heavy tail. The vocabulary rule ``largest $K$ whose $K$-th answer has at least five train examples'' was fixed before seeing results and gives $K=771$ (train coverage 86.59\%, validation oracle 88.54\%).
+  \item \textbf{Answer types} are almost identical in all splits (Table~\ref{tab:splits}): about 38\% yes/no, 13\% number and 49\% other.
+\end{itemize}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.48\textwidth]{../../eda/eda_outputs/figures/F1_answer_types.png}\hfill
+  \includegraphics[width=0.48\textwidth]{../../eda/eda_outputs/figures/F3_answer_coverage_curve.png}
+  \caption{Answer-type distribution (left) and coverage of the answer vocabulary as a function of $K$ (right), from the M1 EDA.}
+\end{figure}
+
+\subsection{Data Splitting}
+The split unit is the \textbf{image}: all questions about one image stay in one split, so no scene is seen in both train and evaluation. Seed 261 throughout.
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrr}
+\hline
+split & images & questions & yes/no & number & other \\
+\hline
+train & 9{,}000 & 48{,}245 & 18{,}096 & 6{,}310 & 23{,}839 \\
+val & 1{,}000 & 5{,}265 & 1{,}996 & 701 & 2{,}568 \\
+test & 5{,}000 & 26{,}221 & 9{,}811 & 3{,}459 & 12{,}951 \\
+\hline
+\end{tabular}
+\caption{Final splits. Train and validation come from 10{,}000 train2014 images, test from 5{,}000 val2014 images (the official test answers are not public). Test is never used for any decision.}
+\label{tab:splits}
+\end{table}
+Cleaning applies to train and validation only: 6 questions with an empty majority answer and 6 exact duplicate (image, question) pairs were removed. Leakage checks pass: image and question ids are disjoint across splits, no near-duplicate group crosses a split, and the answer vocabulary is built from train rows only. A balance check against 1{,}000 random image-level splits shows the train/validation question-type and answer-type distributions are typical for a random split.
+
+\subsection{Preprocessing}
+Images: resize to 256, center crop 224, ImageNet normalisation (torchvision \texttt{IMAGENET1K\_V2} transforms). Questions: \texttt{bert-base-uncased} tokenizer, padded or truncated to 32 tokens. Every input tensor is produced once and cached: a pooled $2048$-d ResNet-50 vector and a $7\times7\times2048$ grid per image, and a $768$-d BERT \texttt{[CLS]} vector per question (fp16). No augmentation is used because the encoders are frozen and features are cached. Targets are the soft scores $\mathrm{acc}(a_k)$ for each vocabulary answer $a_k$ (zero for answers nobody gave).

@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrr}
+\hline
+model & VQA acc & exact match & yes/no & number & other & what color \\
+\hline
+a: question-type prior & 31.88 & 25.36 & 62.90 & 26.55 & 9.22 & 22.56 \\
+c: image only & 25.55 $\pm$ 0.20 & 20.70 $\pm$ 0.32 & 65.22 $\pm$ 0.68 & 0.60 $\pm$ 0.07 & 1.52 $\pm$ 0.19 & 0.11 $\pm$ 0.15 \\
+b: text only & 39.19 $\pm$ 0.20 & 30.90 $\pm$ 0.31 & 66.06 $\pm$ 0.15 & 28.62 $\pm$ 1.48 & 21.19 $\pm$ 0.20 & 27.62 $\pm$ 0.79 \\
+d: concat fusion & 43.88 $\pm$ 0.24 & 35.11 $\pm$ 0.38 & 66.71 $\pm$ 0.18 & 27.72 $\pm$ 0.53 & 30.56 $\pm$ 0.46 & 34.61 $\pm$ 0.66 \\
+e0: product fusion, mean grid & 42.73 $\pm$ 0.50 & 34.33 $\pm$ 0.63 & 65.94 $\pm$ 0.04 & 31.64 $\pm$ 1.14 & 27.71 $\pm$ 1.31 & 30.74 $\pm$ 2.38 \\
+e: attention fusion & 42.77 $\pm$ 0.06 & 34.59 $\pm$ 0.35 & 67.34 $\pm$ 0.89 & 31.48 $\pm$ 0.39 & 26.75 $\pm$ 0.71 & 30.67 $\pm$ 2.40 \\
+\hline
+\end{tabular}

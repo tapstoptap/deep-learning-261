@@ -76,3 +76,16 @@ Thumbs.db
 
 
 assignment3/features/
+
+# A3 M3: LaTeX build artifacts and photo overlays (COCO images are not redistributed)
+assignment3/report/final/*.aux
+assignment3/report/final/*.fls
+assignment3/report/final/*.fdb_latexmk
+assignment3/report/final/*.log
+assignment3/report/final/*.out
+assignment3/report/final/*.toc
+assignment3/report/final/*.nav
+assignment3/report/final/*.snm
+assignment3/report/final/*.vrb
+assignment3/report/final/*.synctex.gz
+assignment3/results/figures/local/
