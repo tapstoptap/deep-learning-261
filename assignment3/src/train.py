@@ -116,6 +116,7 @@ def run_seed(cfg, seed, train, val, n_classes, hard=None, save=True):
     if save:
         (A3 / "results" / "logs" / f"{cfg['name']}_s{seed}.json").write_text(json.dumps(log, indent=1))
     print(f"{cfg['name']} seed {seed}: best val VQA acc {best['val_vqa_acc']:.2f}% at epoch {best['epoch']}")
+    return log
 
 
 def main():
