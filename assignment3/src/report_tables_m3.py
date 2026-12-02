@@ -28,10 +28,10 @@ def tex_escape(s):
         .replace("±", r"$\pm$").replace("−", "-").replace("≥", r"$\geq$")
 
 
-def table(head, rows, name, tex_dir):
+def table(head, rows, name, tex_dir, spec=None):
     md = "| " + " | ".join(head) + " |\n|" + "---|" * len(head) + "\n"
     md += "".join("| " + " | ".join(map(str, r)) + " |\n" for r in rows)
-    spec = "l" + "r" * (len(head) - 1)
+    spec = spec or "l" + "r" * (len(head) - 1)
     tex = "\\begin{tabular}{" + spec + "}\n\\hline\n" + " & ".join(tex_escape(h) for h in head) + " \\\\\n\\hline\n"
     tex += "".join(" & ".join(tex_escape(c) for c in r) + " \\\\\n" for r in rows) + "\\hline\n\\end{tabular}\n"
     (tex_dir / f"{name}.tex").write_text(tex)

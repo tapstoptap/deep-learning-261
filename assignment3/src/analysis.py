@@ -147,6 +147,10 @@ def main():
     md.append(table(["error group", "count", "% of errors", "% of val", "examples (seed 261)", "hypothesised cause",
                      "improvement idea"], err_rows, "error_groups", R / "tables"))
 
+    table(["error group", "count", "% of errors", "% of val"], [r[:4] for r in err_rows], "error_groups_short", R / "tables")
+    table(["group", "question", "majority", "b", "d", "e"], [[r[0], r[3], r[4], r[5], r[6], r[7]] for r in ex_rows],
+          "examples_short", R / "tables", spec="lllllr"[:5] + "l")
+
     # extra statistics for the error discussion
     extra = {}
     yn = atype == "yes/no"

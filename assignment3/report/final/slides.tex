@@ -1,0 +1,194 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx,amsmath,amssymb,array,url}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\scriptsize CO3133 -- Deep Learning and Its Applications $\bullet$ Semester 261 $\bullet$ Group choco \quad \insertframenumber{} / \inserttotalframenumber\hspace{2mm}\vspace{2mm}}
+\setbeamerfont{frametitle}{size=\large}
+\newcommand{\tabin}[1]{\resizebox{\textwidth}{!}{\input{#1}}}
+\title{Multimodal VQA: Unimodal Baselines,\\Concatenation Fusion and Question-Guided Attention}
+\subtitle{Assignment 3 -- VQA on a VQA v2 subset}
+\author{Group choco (99 -- PTQ)\\Nguyễn Minh Quang -- 2453052\\Nguyễn Minh Phúc -- 2453005\\Nguyễn Thanh Thế -- 2453191}
+\institute{CO3133 -- Deep Learning and Its Applications, Semester 261, Class CC01\\Advisor: Prof. Lê Thành Sách}
+\date{December 2026}
+
+\begin{document}
+\begin{frame}[plain]\titlepage\end{frame}
+
+\begin{frame}{The task: visual question answering}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{itemize}
+  \item Input: a COCO photo and an English question; output: a short answer.
+  \item Framed as \textbf{classification over $K=771$ answers} (most frequent in train).
+  \item Metric: official \textbf{VQA accuracy}, partial credit when annotators disagree.
+  \item Oracle ceiling for $K=771$: 88.5\% (val), 87.1\% (test).
+\end{itemize}
+\column{0.43\textwidth}
+\textbf{Research questions}
+\begin{enumerate}
+  \item How much does the image add to the question alone?
+  \item Does question-guided attention beat concatenation?
+  \item Which design choices matter (ablations)?
+  \item When do modalities support or conflict?
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Data and splits}
+\begin{itemize}
+  \item VQA v2 (annotations CC BY 4.0) on MS COCO images; each question was written for its image: \textbf{genuine pairs}.
+  \item Subset: 15{,}000 images, 79{,}731 pairs; \textbf{split by image}, seed 261, leakage checks pass.
+  \item 0 missing images or questions; manual audit: 98/100 pairs valid.
+\end{itemize}
+\vspace{2mm}
+\centering
+\begin{tabular}{lrrrrr}
+\hline
+split & images & questions & yes/no & number & other \\
+\hline
+train & 9{,}000 & 48{,}245 & 18{,}096 & 6{,}310 & 23{,}839 \\
+val & 1{,}000 & 5{,}265 & 1{,}996 & 701 & 2{,}568 \\
+test & 5{,}000 & 26{,}221 & 9{,}811 & 3{,}459 & 12{,}951 \\
+\hline
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Method: frozen encoders, cached features, five fusion designs}
+\centering\includegraphics[width=0.92\textwidth]{../../results/figures/pipeline.pdf}
+\vspace{-1mm}
+\begin{itemize}
+  \item ResNet-50 (pooled vector and $7\times7$ grid) and BERT-base \texttt{[CLS]}, frozen; one MLP head per model.
+  \item AdamW $10^{-3}$, batch 256, 20 epochs, seeds 261--263, nothing tuned.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Models}
+\begin{tabular}{llp{8.2cm}}
+\hline
+id & input & description \\
+\hline
+a & question type & prior: most common answer per question type \\
+c & image & pooled ResNet-50 vector $\rightarrow$ head \\
+b & question & BERT \texttt{[CLS]} $\rightarrow$ head \\
+d & both & \textbf{simple fusion}: concatenation $\rightarrow$ head \\
+e0 & both & control: product fusion on the \emph{mean} of the grid \\
+e & both & \textbf{improved fusion}: question-guided attention over the $7\times7$ grid, then product with the question \\
+\hline
+\end{tabular}
+\vspace{3mm}
+\[
+\alpha=\mathrm{softmax}_i\big(w^\top(\mathrm{ReLU}(W_v v_i)\odot \mathrm{ReLU}(W_q q))\big),\quad
+h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
+\]
+\end{frame}
+
+\begin{frame}{Experimental design: fixed before training}
+\begin{itemize}
+  \item \textbf{H3:} attention (e) beats concatenation (d), mostly on ``other''. \textbf{H4:} soft-score BCE beats cross-entropy.
+  \item Ablations on model e: attention vs product (e0), loss, $K=771$ vs 1000, top-2 BERT layers fine-tuned, modality zeroed at test time.
+  \item \textbf{Decision rule:} an effect counts only if the sign is the same on all 3 seeds \emph{and} $|$mean difference$|>2\times$ the larger std; otherwise ``no clear effect''.
+  \item Validation chooses epochs and judges hypotheses; \textbf{test run once}, changes nothing.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Main results (VQA accuracy \%, mean $\pm$ std over 3 seeds)}
+\tiny\tabin{../../results/tables/main_val.tex}\\[1mm]
+{\scriptsize validation, $n=5{,}265$}\\[3mm]
+\tabin{../../results/tables/main_test.tex}\\[1mm]
+{\scriptsize test, $n=26{,}221$ (a--d: M2 runs)}
+\end{frame}
+
+\begin{frame}{Training behaviour}
+\centering\includegraphics[width=0.92\textwidth]{../../results/figures/training_curves_m3.png}
+\begin{itemize}\small
+  \item Concat (d) learns fast and plateaus; attention models learn slower and generalise worse; BERT fine-tuning overtakes d at about epoch 8.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Hypotheses: the improved fusion did \emph{not} win}
+\tabin{../../results/tables/verdicts.tex}
+\vspace{2mm}
+\begin{itemize}\small
+  \item \textbf{H3 not supported:} e is 1.12 below d on val (1.93 on test). It is better on counting, worse on ``other''.
+  \item \textbf{Attention has no clear effect} (e vs e0 $+0.04$); the loss comes from product vs concatenation ($-1.15$).
+  \item \textbf{H4 not supported:} BCE and cross-entropy are indistinguishable.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ablations}
+\tabin{../../results/tables/ablation_val.tex}\\[1mm]
+{\scriptsize validation; test gives the same picture (BERT top-2 44.04 vs e 41.05)}
+\begin{itemize}\small
+  \item $K=1000$: ceiling +1.0 but accuracy $-0.08$; the extra answers are too rare to learn.
+  \item \textbf{Fine-tuning the top 2 BERT layers: +2.15} on every seed, mostly ``other'' (+5.7 to +7.1); best model overall.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Modality contribution: zeroing one input at test time}
+\tabin{../../results/tables/zeroing_val.tex}
+\begin{itemize}\small
+  \item Without the image: d $-7.3$, e $-10.6$, almost all on ``other''; yes/no barely changes for d.
+  \item Without the question the models collapse (out of distribution): the question carries most of the signal.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Support and conflict: when the image helps and when it misleads}
+\tabin{../../results/tables/support_conflict_by_type.tex}
+\vspace{2mm}
+\begin{itemize}\small
+  \item e vs text only: right where b is wrong on 580--636 questions, wrong where b is right on 426--471.
+  \item Support: the image fixes counts and attributes (``How many chairs?'' b: 2, e: 4). Conflict: e overrides a correct prior with a visual impression (``Is she wearing Adidas brand?'').
+  \item e and d err on different questions: e is ahead on number, behind on ``other''.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Attention maps (seed 261; photos not shown: image licence)}
+\centering\includegraphics[height=0.82\textheight]{../../results/figures/attention_grid.png}
+\end{frame}
+
+\begin{frame}{Error analysis of model e (validation)}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\small\tabin{../../results/tables/error_groups_short.tex}
+\column{0.56\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Vocabulary:} a quarter of errors are unreachable answers.
+  \item \textbf{Yes/no:} e says ``yes'' 49\% of the time (truth 50\%); text only 39\%.
+  \item \textbf{Counting:} 36\% of wrong counts are off by one.
+  \item \textbf{Colour:} confuses black, brown and blue with ``white''.
+  \item \textbf{Fixes:} object-level features, finer grid, fine-tuned or vision-language encoders.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Compute cost (RTX 4050 laptop, heads on cached features)}
+\tabin{../../results/tables/cost.tex}
+\begin{itemize}\small
+  \item Attention: 8.4$\times$ training time per epoch and 39$\times$ lower inference throughput than d, and 1.1 points worse.
+  \item BERT top-2: best accuracy, 68$\times$ the epoch time of d.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion}
+\begin{itemize}
+  \item \textbf{The image adds +4.7 points} over the question alone (d vs b), mostly on open questions.
+  \item \textbf{Attention fusion did not beat concatenation} (e $-1.1$ val, $-1.9$ test); the cause is the product fusion, not attention.
+  \item \textbf{Adapting the question encoder is what helped:} BERT top-2 fine-tuning, 44.92 val / 44.04 test.
+  \item Loss and vocabulary size: no measurable effect.
+  \item \textbf{Limits:} frozen ImageNet features, 3 seeds, nothing tuned; a concat model with fine-tuned BERT was not run.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reproducibility, links and AI disclosure}
+\begin{itemize}\small
+  \item Code, report, checkpoints (release assets with SHA-256) and page: \url{https://github.com/tapstoptap/deep-learning-261}, \url{https://tapstoptap.github.io/deep-learning-261/assignment3}.
+  \item Design and decision rules committed before training; every number is generated from result files.
+  \item \textbf{AI use:} Claude Opus 5.5 and Sonnet 5.5 via Claude Code, under the student's direction, planned, coded, ran and drafted; the student chose the experiments, reviewed validation before authorising the single test run, and is responsible for verifying the final package. Details in \texttt{AI\_USAGE.md}, entry \#17.
+\end{itemize}
+\end{frame}
+\end{document}

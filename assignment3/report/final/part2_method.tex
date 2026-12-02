@@ -38,7 +38,7 @@ with 1024-d projections. The fusion stage is intermediate (after the encoders, b
 
 \paragraph{Losses.} One output head per model, so there are no separate per-modality losses. The training loss is binary cross-entropy against the soft-score target, summed over the 771 answers and averaged over the batch (one ablation replaces it by cross-entropy on the majority answer). There is no missing modality in this data, so no missing-modality handling is needed; at test time a modality can be zeroed to measure its contribution.
 
-\subsection{Training Setup}
+\subsection{Training Setup}\label{sec:setup}
 AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 256, 20 epochs, bf16 autocast, no learning-rate scheduler and no early stopping. The checkpoint with the best validation VQA accuracy is kept. Seeds 261, 262 and 263; deterministic algorithms are enabled. In the BERT ablation, the top two BERT layers are trained with learning rate $2\times10^{-5}$ (rest of the model $10^{-3}$) and the lower layers stay frozen. Hardware: NVIDIA RTX 4050 Laptop GPU (6~GB), Intel i5-12450HX. Software: Python 3.14.4, PyTorch 2.15.0 + CUDA 13.2, torchvision 0.29.2, transformers 5.23.0. \textbf{Hyperparameters were fixed before the first run and never tuned}; the same values are used for every model.
 
 \subsection{Experimental Design}
