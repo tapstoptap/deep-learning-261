@@ -61,6 +61,7 @@ assignments:
     links:
       - { text: "Report (PDF)", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Report.pdf" }
       - { text: "Slides", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Slides.pdf" }
+      - { text: "Presentation", href: "https://youtu.be/Xk3MhGZ30Co" }
       - { text: "Proposal", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/PROPOSAL.md" }
       - { text: "Code", href: "https://github.com/tapstoptap/deep-learning-261/tree/main/assignment3" }
 ai_intro: "AI tools were used under the group's direction and disclosed per entry. For A1 and A2, models were trained and evaluated by the group on Kaggle and Colab GPUs. For A3 (in progress), the A3 lead orchestrated the workflow and reviewed every output while Claude drafted plans and documents and wrote and ran code; compute was measured on the group's own laptop. The responsible member verified every output before it was committed."
@@ -70,4 +71,4 @@ ai:
   - n: 2
     text: "Architecture and pipeline scaffolding, log curation, script-based plots, report drafting and a pre-submission consistency audit (entries #5–7, #9)."
   - n: 3
-    text: "M1 proposal, EDA, split plan, compute estimate and Pages stub: Claude Opus for planning and drafting, Claude Sonnet via Claude Code for code, under the direction and review of Nguyen Minh Phuc (entries #10–16); the M3 Final (entry #17) used Claude Opus and Sonnet via Claude Code for planning, code, runs and drafting under the same direction and review."
+    text: "M1 proposal, EDA, split plan, compute estimate and Pages stub: Claude Opus for planning and drafting, Claude Sonnet via Claude Code for code, under the direction and review of Nguyen Minh Phuc (entries #10–11); the M3 Final (entry #12) used Claude Opus and Sonnet via Claude Code for planning, code, runs and drafting under the same direction and review."

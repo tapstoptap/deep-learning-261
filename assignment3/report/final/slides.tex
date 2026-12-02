@@ -12,17 +12,18 @@
 \setbeamertemplate{itemize subitem}{\small--}
 \setbeamerfont{frametitle}{size=\Large,series=\mdseries}
 \setbeamertemplate{frametitle}{\vspace{3mm}\usebeamerfont{frametitle}\color{black!85}\insertframetitle\par\vspace{-1mm}{\color{hcmutblue}\rule{\textwidth}{0.9pt}}}
-\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{4mm}\hbox{\scriptsize CO3133 -- Deep Learning and Its Applications $\bullet$ Semester 261 $\bullet$ Group choco}\hfill\hbox{\scriptsize\insertframenumber{} / \inserttotalframenumber}\hspace{4mm}}\vspace{3mm}}
+\setbeamertemplate{footline}{\hbox to \paperwidth{\hspace{4mm}\raisebox{-1mm}{\includegraphics[height=7mm]{graphics/bk_logo.png}}\hspace{2mm}\hbox{\scriptsize CO3133 -- Deep Learning and Its Applications $\bullet$ Semester 261 $\bullet$ Group choco}\hfill\hbox{\scriptsize\insertframenumber{} / \inserttotalframenumber}\hspace{4mm}}\vspace{3mm}}
 \newcommand{\tabin}[1]{\resizebox{\linewidth}{!}{\input{#1}}}
 
 \begin{document}
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
   \fill[hcmutblue] (current page.north west) rectangle ([yshift=-0.7\paperheight]current page.north east);
-  \node[anchor=north west,text=white,font=\small,text width=0.9\paperwidth] at ([xshift=5mm,yshift=-5mm]current page.north west) {VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY $\bullet$ HCMUT $\bullet$ FACULTY OF COMPUTER SCIENCE AND ENGINEERING};
-  \node[anchor=west,text=white,text width=0.88\paperwidth] at ([xshift=5mm,yshift=-0.3\paperheight]current page.north west) {{\Large\bfseries Multimodal VQA: Unimodal Baselines,\\[1.5mm]Concatenation Fusion and\\[1.5mm]Question-Guided Attention}\\[4mm]{\normalsize Assignment 3 -- a comparative study on a VQA v2 subset}};
+  \node[anchor=north west,text=white,font=\small,text width=0.72\paperwidth] at ([xshift=5mm,yshift=-5mm]current page.north west) {VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY $\bullet$ HCMUT $\bullet$ FACULTY OF COMPUTER SCIENCE AND ENGINEERING};
+  \node[anchor=west,text=white,text width=0.88\paperwidth] at ([xshift=5mm,yshift=-0.34\paperheight]current page.north west) {{\Large\bfseries Multimodal VQA: Unimodal Baselines,\\[1.5mm]Concatenation Fusion and\\[1.5mm]Question-Guided Attention}\\[4mm]{\normalsize Assignment 3 -- a comparative study on a VQA v2 subset}};
   \node[anchor=north west,font=\footnotesize,text width=0.45\paperwidth,align=left] at ([xshift=5mm,yshift=-0.735\paperheight]current page.north west) {\textbf{Group choco (99 -- PTQ)}\\Nguyễn Minh Quang -- 2453052\\Nguyễn Minh Phúc -- 2453005\\Nguyễn Thanh Thế -- 2453191};
   \node[anchor=north east,font=\footnotesize,text width=0.45\paperwidth,align=right] at ([xshift=-5mm,yshift=-0.735\paperheight]current page.north east) {CO3133 -- Deep Learning and Its Applications\\Semester 261 $\bullet$ Class CC01\\Advisor: Prof. Lê Thành Sách\\December 2026};
+  \node[anchor=north east,fill=white,rounded corners=3pt,inner sep=2mm] at ([xshift=-5mm,yshift=-4mm]current page.north east) {\includegraphics[height=2.6cm]{graphics/bk_logo.png}};
 \end{tikzpicture}
 \end{frame}
 
@@ -70,7 +71,7 @@ test & 5{,}000 & 26{,}221 & 9{,}811 & 3{,}459 & 12{,}951 \\
 \vspace{-1mm}
 \begin{itemize}
   \item ResNet-50 (pooled vector and $7\times7$ grid) and BERT-base \texttt{[CLS]}, frozen; one MLP head per model.
-  \item AdamW $10^{-3}$, batch 256, 20 epochs, seeds 261--263, nothing tuned.
+  \item AdamW $10^{-3}$, batch 256, 20 epochs, seeds 261--263; one fixed setting in the pre-registered runs (a small post-hoc grid follows on slide 10).
 \end{itemize}
 \end{frame}
 
@@ -171,7 +172,7 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
 \tabin{../../results/tables/support_conflict_by_type.tex}
 \vspace{2mm}
 \begin{itemize}\small
-  \item e vs text only: right where b is wrong on 580--636 questions, wrong where b is right on 426--471.
+  \item Table: mean over 3 seeds, validation. e vs text only: right where b is wrong on 580--636 questions (per seed), wrong where b is right on 426--471.
   \item Support: the image fixes counts and attributes (``How many chairs?'' b: 2, e: 4). Conflict: e overrides a correct prior with a visual impression (``Is she wearing Adidas brand?'').
   \item e and d err on different questions: e is ahead on number, behind on ``other''.
 \end{itemize}
@@ -212,7 +213,7 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
   \item \textbf{Adapting the question encoder is what helped:} BERT top-2 fine-tuning, 44.92 val / 44.04 test.
   \item Loss and vocabulary size: no measurable effect on validation.
   \item \textbf{Post-hoc equal-budget tuning} of d and e confirms the ranking (test: tuned d 43.55, tuned e 40.71).
-  \item \textbf{Limits:} frozen ImageNet features, 3 seeds, nothing tuned; a concat model with fine-tuned BERT was not run.
+  \item \textbf{Limits:} frozen ImageNet features, 3 seeds, only a small post-hoc learning-rate and dropout grid; a concat model with fine-tuned BERT was not run.
 \end{itemize}
 \end{frame}
 
@@ -220,7 +221,7 @@ h=\mathrm{ReLU}(W_v'\textstyle\sum_i\alpha_i v_i)\odot\mathrm{ReLU}(W_q'q)
 \begin{itemize}\small
   \item Code, report, checkpoints (release assets with SHA-256) and page: \url{https://github.com/tapstoptap/deep-learning-261}, \url{https://tapstoptap.github.io/deep-learning-261/assignment3}.
   \item Design, decision rules and the post-hoc tuning protocol were committed before the corresponding runs; every number is generated from result files.
-  \item \textbf{AI use:} Claude Opus 5.5 and Sonnet 5.5 via Claude Code, under the student's direction, planned, coded, ran and drafted; the student chose the experiments, requested the post-hoc tuning, reviewed validation before authorising each test run, and is responsible for verifying the final package. Details in \texttt{AI\_USAGE.md}, entry \#17.
+  \item \textbf{AI use:} Claude Opus 5.5 and Sonnet 5.5 via Claude Code, under the student's direction, planned, coded, ran and drafted; the student chose the experiments, requested the post-hoc tuning, reviewed validation before authorising each test run, and is responsible for verifying the final package. Details in \texttt{AI\_USAGE.md}, entry \#12.
 \end{itemize}
 \end{frame}
 \end{document}
