@@ -61,6 +61,7 @@ assignments:
     links:
       - { text: "Report (PDF)", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Report.pdf" }
       - { text: "Slides", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/report/CHOCO_A3_Slides.pdf" }
+      - { text: "Presentation", href: "https://youtu.be/Xk3MhGZ30Co" }
       - { text: "Proposal", href: "https://github.com/tapstoptap/deep-learning-261/blob/main/assignment3/PROPOSAL.md" }
       - { text: "Code", href: "https://github.com/tapstoptap/deep-learning-261/tree/main/assignment3" }
 ai_intro: "AI tools were used under the group's direction and disclosed per entry. For A1 and A2, models were trained and evaluated by the group on Kaggle and Colab GPUs. For A3 (in progress), the A3 lead orchestrated the workflow and reviewed every output while Claude drafted plans and documents and wrote and ran code; compute was measured on the group's own laptop. The responsible member verified every output before it was committed."
